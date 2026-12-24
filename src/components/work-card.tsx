@@ -37,7 +37,7 @@ export default function WorkCard({ work }: Props) {
   }
 
   const handleLink = (url: string | undefined) => {
-    window.open(url, "_blank")
+    if (url) window.open(url, "_blank", "noopener,noreferrer")
   }
 
   return (
@@ -60,13 +60,18 @@ export default function WorkCard({ work }: Props) {
               preload="auto"
               className="w-full rounded-md object-cover transition-transform duration-500 group-hover:scale-105"
             />
-          ) : (
+          ) : work.type === "image" && work.image ? (
             <img
               src={work.image}
               alt={work.title}
               loading="lazy"
               className="rounded-md transition-transform duration-500 group-hover:scale-105"
             />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-4 text-center text-background2 transition-transform duration-500 group-hover:scale-105">
+              <span className="text-3xl font-semibold tracking-tight">{work.title}</span>
+              <span className="text-sm uppercase tracking-[0.2em] text-background2/60">{work.category}</span>
+            </div>
           )}
         </div>
 
