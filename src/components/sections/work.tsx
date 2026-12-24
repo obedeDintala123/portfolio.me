@@ -54,6 +54,15 @@ const works: Work[] = [
     video: "/videos/project4.webm",
     link: "https://yummy-restaurant-five.vercel.app",
   },
+  {
+    id: 5,
+    title: "Stock Manager API",
+    category: "Backend / API",
+    year: "2026",
+    description: "A REST API for inventory management, built with NestJS, TypeORM and PostgreSQL. It manages products, warehouses, stock levels and stock movements, including transactional operations.",
+    technologies: ["NestJS", "TypeScript", "TypeORM", "PostgreSQL"],
+    link: "https://stock-manager-api-weld.vercel.app/",
+  },
 ]
 
 type Props = {
