@@ -1,0 +1,111 @@
+---
+import { site } from "../data/site"
+import LanguageSwitcher from "./LanguageSwitcher.astro"
+import { localePath, t } from "../i18n/utils"
+import type { Locale } from "../i18n/ui"
+
+interface Props {
+  routeLabel?: string
+  locale: Locale
+}
+
+const { routeLabel = "/", locale } = Astro.props
+const currentPath = Astro.url.pathname.replace(/^\/(?:pt|en)(?=\/|$)/, "").replace(/\/$/, "") || "/"
+const is404 = routeLabel.endsWith("/404")
+const isCurrent = (href: string) => {
+  if (href.includes("#")) return false
+  const path = href.split("#")[0].replace(/\/$/, "") || "/"
+  return currentPath === path || (path === "/works" && currentPath.startsWith("/work/"))
+}
+---
+
+<header class="site-header">
+  <a href={localePath(locale, "/")} class="brand-node">
+    <span class="brand-mark" aria-hidden="true">OD</span>
+    <span class="brand-name">{site.name}</span>
+    <span class="sr-only">, {t(locale, "back to home")}</span>
+  </a>
+
+  <nav class="toolbar" aria-label={t(locale, "Primary navigation")}>
+    {
+      site.nav.map((item) => (
+        <a
+          href={localePath(locale, item.href)}
+          class="toolbar__link"
+          aria-current={isCurrent(item.href) ? "page" : undefined}
+        >
+          <span class="toolbar__idx" aria-hidden="true">{item.idx}</span>
+          <span class="roll">
+            <span>{t(locale, item.label)}</span>
+            <span aria-hidden="true">{t(locale, item.label)}</span>
+          </span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="header-right">
+    <LanguageSwitcher locale={locale} pathname={Astro.url.pathname} />
+    <button
+      type="button"
+      class="header-control header-control--theme"
+      data-theme-toggle
+      aria-label={locale === "pt" ? "Mudar para tema escuro" : "Switch to dark theme"}
+      aria-pressed="false"
+    >
+      <span data-theme-icon aria-hidden="true">☾</span>
+    </button>
+    <a href={localePath(locale, "/#contact")} class="status-chip">
+      <span class="status-dot" aria-hidden="true" style={is404 ? "background:#dc2626;box-shadow:0 0 0 3px rgb(220 38 38 / 0.2)" : undefined}></span>
+      <span>{is404 ? "404 · /404" : `200 OK · ${routeLabel}`}</span>
+    </a>
+
+    <button
+      type="button"
+      class="menu-btn"
+      data-menu-open
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label={t(locale, "Open navigation menu")}
+    >
+      <span>{t(locale, "Menu")}</span>
+      <span aria-hidden="true">[=]</span>
+    </button>
+  </div>
+</header>
+
+<div id="mobile-menu" class="mobile-menu" hidden role="dialog" aria-modal="true" aria-label={t(locale, "Navigation menu")}>
+  <div class="mobile-menu__top">
+    <span class="http-badge http-badge--get">GET /nav</span>
+    <button
+      type="button"
+      class="menu-btn"
+      style="display:inline-flex"
+      data-menu-close
+      aria-label={t(locale, "Close")}
+    >
+      <span>{t(locale, "Close")}</span>
+      <span aria-hidden="true">[×]</span>
+    </button>
+  </div>
+
+  <nav class="mobile-menu__nav" aria-label={t(locale, "Mobile navigation")}>
+    {
+      site.nav.map((item) => (
+        <a
+          href={localePath(locale, item.href)}
+          class="mobile-menu__link"
+          aria-current={isCurrent(item.href) ? "page" : undefined}
+        >
+          <span>{t(locale, item.label)}</span>
+          <span class="mobile-menu__route">GET {item.route}</span>
+        </a>
+      ))
+    }
+  </nav>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--c-muted);">
+    <span>{site.location}</span>
+    <a href={`mailto:${site.email}`} class="sketch-link">{site.email}</a>
+  </div>
+</div>

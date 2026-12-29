@@ -1,0 +1,222 @@
+---
+const experience = [
+  {
+    date: "October 2024 to Present",
+    title: "Front-end Developer",
+    place: "Moco",
+    detail: "Turn UI/UX team layouts into intuitive, appealing, and functional web interfaces for a billing platform.",
+  },
+]
+
+const education = [
+  {
+    date: "Since July 2026",
+    title: "Computer Science",
+    place: "42 Luanda",
+    detail: "Student in the Computer Science programme.",
+  },
+  {
+    date: "Since October 2025",
+    title: "Bachelor's in Telecommunications Engineering",
+    place: "Universidade Católica de Angola",
+    detail: "Undergraduate studies in Telecommunications Engineering.",
+  },
+  {
+    date: "September 2022 to June 2025",
+    title: "Secondary Education in Telecommunications Engineering",
+    place: "IMPTEL",
+    detail: "Completed secondary education with a focus on Telecommunications Engineering.",
+  },
+]
+---
+
+<section class="history-section" aria-label="Experience and education">
+  <div class="history-grid">
+    <section class="history-column" data-scroll-timeline aria-label="Experiência">
+      <div class="section-head history-head">
+        <span class="http-badge http-badge--green">GET /about/experience</span>
+        <h2 class="section-title" data-split="lines">Experience</h2>
+        <p class="section-sub">Product work and interface development.</p>
+      </div>
+      <ol class="history-list">
+        {experience.map((item) => (
+          <li class="history-item" data-timeline-item>
+            <span class="history-dot" aria-hidden="true"></span>
+            <article class="history-card">
+              <span class="history-date font-mono">{item.date}</span>
+              <h3>{item.title}</h3>
+              <p class="history-place">{item.place}</p>
+              <p class="history-detail">{item.detail}</p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="history-column" data-scroll-timeline aria-label="Education">
+      <div class="section-head history-head">
+        <span class="http-badge http-badge--blue">GET /about/education</span>
+        <h2 class="section-title" data-split="lines">Education</h2>
+        <p class="section-sub">Studies in computing and telecommunications.</p>
+      </div>
+      <ol class="history-list">
+        {education.map((item) => (
+          <li class="history-item" data-timeline-item>
+            <span class="history-dot" aria-hidden="true"></span>
+            <article class="history-card">
+              <span class="history-date font-mono">{item.date}</span>
+              <h3>{item.title}</h3>
+              <p class="history-place">{item.place}</p>
+              <p class="history-detail">{item.detail}</p>
+            </article>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</section>
+
+<script>
+  let timelines: HTMLElement[] = []
+  let frame = 0
+
+  const update = () => {
+    frame = 0
+    const revealLine = innerHeight * 0.78
+    for (const timeline of timelines) {
+      const list = timeline.querySelector<HTMLElement>(".history-list")
+      if (!list) continue
+
+      const rect = list.getBoundingClientRect()
+      const inset = Number.parseFloat(getComputedStyle(list).fontSize) * 0.8
+      const lineStart = rect.top + inset
+      const lineLength = Math.max(1, rect.height - inset * 2)
+      const progress = Math.max(0, Math.min(1, (revealLine - lineStart) / lineLength))
+      timeline.style.setProperty("--timeline-progress", `${progress * lineLength}px`)
+
+      timeline.querySelectorAll<HTMLElement>("[data-timeline-item]").forEach((item) => {
+        const card = item.querySelector<HTMLElement>(".history-card")
+        if (card && card.getBoundingClientRect().top <= revealLine) item.classList.add("is-visible")
+      })
+    }
+  }
+
+  const requestUpdate = () => {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+
+  const mount = () => {
+    removeEventListener("scroll", requestUpdate)
+    removeEventListener("resize", requestUpdate)
+    timelines = [...document.querySelectorAll<HTMLElement>("[data-scroll-timeline]")]
+    addEventListener("scroll", requestUpdate, { passive: true })
+    addEventListener("resize", requestUpdate)
+    requestUpdate()
+  }
+
+  const unmount = () => {
+    removeEventListener("scroll", requestUpdate)
+    removeEventListener("resize", requestUpdate)
+    if (frame) cancelAnimationFrame(frame)
+  }
+
+  mount()
+  document.addEventListener("astro:page-load", mount)
+  document.addEventListener("astro:before-swap", unmount)
+</script>
+
+<style>
+  .history-section {
+    margin-top: clamp(4.5rem, 3.2rem + 5vw, 7rem);
+    padding-top: clamp(3rem, 2.5rem + 3vw, 4.5rem);
+    border-top: 1px dashed var(--c-line);
+  }
+  .history-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+  .history-head { min-height: 8.5rem; }
+  .history-list {
+    position: relative;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+    padding: 0.35rem 0 0 1.5rem;
+    margin-top: 1.4rem;
+  }
+  .history-list::before,
+  .history-list::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 0.8rem;
+    bottom: 0.8rem;
+    width: 1px;
+  }
+  .history-list::before { background: var(--c-line); }
+  .history-list::after {
+    bottom: auto;
+    height: var(--timeline-progress, 0px);
+    background: var(--c-accent);
+    box-shadow: 0 0 10px rgb(91 86 214 / 0.42);
+  }
+  .history-item {
+    position: relative;
+  }
+  html.motion .history-card {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+    transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  html.motion .history-item.is-visible .history-card {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .history-dot {
+    position: absolute;
+    left: -1.9375rem;
+    top: 14px;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--c-surface);
+    border: 2px solid var(--c-accent);
+    box-shadow: 0 0 0 4px var(--c-bg);
+    transform: scale(0.9);
+    transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  html.motion .history-item.is-visible .history-dot {
+    background: radial-gradient(circle, var(--c-accent) 0 4px, var(--c-surface) 4.5px);
+    box-shadow: 0 0 0 4px var(--c-bg), 0 0 12px rgb(91 86 214 / 0.45);
+    transform: scale(1);
+  }
+  .history-card {
+    padding: 1.2rem 1.25rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sketch);
+  }
+  .history-date {
+    display: inline-block;
+    margin-bottom: 0.55rem;
+    color: var(--c-accent-ink);
+    font-size: var(--t-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .history-card h3 { font-size: 1.12rem; font-weight: 600; line-height: 1.3; }
+  .history-place { margin-top: 0.2rem; color: var(--c-fg); font-weight: 500; }
+  .history-detail { margin-top: 0.55rem; color: var(--c-muted); font-size: 0.94rem; line-height: 1.5; }
+  @media (max-width: 760px) {
+    .history-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .history-head { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html.motion .history-card { opacity: 1; transform: none; transition: none; }
+    html.motion .history-dot { opacity: 1; transform: none; transition: none; }
+  }
+</style>

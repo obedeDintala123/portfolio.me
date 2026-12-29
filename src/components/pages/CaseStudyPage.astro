@@ -1,0 +1,494 @@
+---
+import Base from "../../layouts/Base.astro"
+import ArchDiagram from "../ArchDiagram.astro"
+import SketchButton from "../SketchButton.astro"
+import type { Project } from "../../data/site"
+import { site } from "../../data/site"
+import { localePath, type Locale } from "../../i18n/utils"
+
+interface Props {
+  project: Project
+  nextProject: Project
+}
+
+const { project, nextProject } = Astro.props as Props
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  name: project.title,
+  description: project.plainSummary,
+  url: `${site.url}/work/${project.slug}/`,
+  author: { "@type": "Person", name: site.name },
+  datePublished: project.year,
+}
+---
+
+<Base
+  title={project.title}
+  description={project.plainSummary}
+  routeLabel={project.endpoint}
+  schema={schema}
+>
+  <article class="case-page">
+    <div class="shell">
+      <div class="case-top">
+        <a href={localePath(locale, "/works/")} class="sketch-link font-mono case-back">
+          &larr; All works
+        </a>
+        <div class="case-badges">
+          <span class={`http-badge http-badge--${project.tone === "violet" ? "post" : project.tone}`}>
+            {project.category}
+          </span>
+          <span class="http-badge http-badge--get">{project.year}</span>
+        </div>
+      </div>
+
+      <header class="case-hero">
+        <h1 class="case-title" data-split="lines" data-intro>{project.title}</h1>
+        <p class="case-summary" data-reveal="up" data-intro data-delay="0.1">{project.plainSummary}</p>
+
+        <div class="case-actions" data-reveal="up" data-intro data-delay="0.18">
+          <SketchButton href={project.liveUrl} variant="primary" external>
+            Visit live site
+          </SketchButton>
+          {
+            project.repoUrl && (
+              <SketchButton href={project.repoUrl} external>
+                Source on GitHub
+              </SketchButton>
+            )
+          }
+        </div>
+      </header>
+
+      <!-- Real Product Showcase: Video Walkthrough (when available) or Live Screenshot -->
+      <figure class="case-showcase sel-box" data-reveal="scale">
+        <span class="sel-handle sel-handle--tl"></span>
+        <span class="sel-handle sel-handle--tr"></span>
+        <span class="sel-handle sel-handle--bl"></span>
+        <span class="sel-handle sel-handle--br"></span>
+        <div class="case-board__head font-mono">
+          <span>{project.videoUrl ? "demo_walkthrough.webm" : "live_preview.jpg"}</span>
+          <span>{project.category} · {project.year}</span>
+        </div>
+
+        <div class={`case-media ${project.videoUrl || project.image.darkBg ? "case-media--dark" : ""}`}>
+          {
+            project.videoUrl ? (
+              <video
+                src={project.videoUrl}
+                poster={project.videoPoster ?? project.image.src}
+                controls
+                muted
+                playsinline
+                preload="none"
+                width="1280"
+                height="960"
+                aria-label={`Recorded walkthrough video of ${project.title}`}
+              >
+                Your browser does not support video playback.
+              </video>
+            ) : (
+              <img
+                src={project.image.src}
+                alt={project.image.alt}
+                width="1280"
+                height="720"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+              />
+            )
+          }
+        </div>
+        <figcaption class="case-caption font-sketch">
+          {project.videoUrl ? "Press play to watch the live recorded walkthrough." : project.image.alt}
+        </figcaption>
+      </figure>
+
+      <div class="case-grid">
+        <aside class="case-meta">
+          <div class="meta-card">
+            <h2 class="meta-card__title font-mono">Project facts</h2>
+            <dl class="meta-list">
+              {
+                project.details.map((d) => (
+                  <div>
+                    <dt>{d.label}</dt>
+                    <dd>{d.value}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+          </div>
+
+          <div class="meta-card">
+            <h2 class="meta-card__title font-mono">Built with</h2>
+            <div class="meta-tags">
+              {project.stack.map((t) => <span class="meta-tag">{t}</span>)}
+            </div>
+          </div>
+
+          <div class="payload-card">
+            <div class="payload-card__head font-mono">
+              <span>{project.method} {project.endpoint}</span>
+              <span>{project.status}</span>
+            </div>
+            <pre class="payload-card__code font-mono"><code>{project.samplePayload}</code></pre>
+          </div>
+        </aside>
+
+        <div class="case-prose">
+          {
+            project.body.map((section) => (
+              <section class="prose-block" data-reveal="up">
+                <h2 class="prose-block__title font-sketch">{section.heading}</h2>
+                <p class="prose-block__text">{section.text}</p>
+              </section>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        project.gallery && (
+          <figure class="case-gallery sel-box" data-reveal="up">
+            <span class="sel-handle sel-handle--tl"></span>
+            <span class="sel-handle sel-handle--tr"></span>
+            <span class="sel-handle sel-handle--bl"></span>
+            <span class="sel-handle sel-handle--br"></span>
+            <div class="case-board__head font-mono">
+              <span>screen_capture.jpg</span>
+              <span>Desktop &amp; mobile</span>
+            </div>
+            <div class={`case-gallery__media ${project.gallery.darkBg ? "case-media--dark" : ""}`}>
+              <img
+                src={project.gallery.src}
+                alt={project.gallery.alt}
+                width="1280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="case-caption font-sketch">{project.gallery.caption}</figcaption>
+          </figure>
+        )
+      }
+
+      <!-- Secondary Excalidraw Architecture Diagram (for curious & technical readers) -->
+      <section class="case-arch">
+        <div class="case-arch__head">
+          <span class="http-badge http-badge--post">Under the hood</span>
+          <h2 class="case-arch__title">How it works behind the scenes</h2>
+          <p class="case-arch__sub">
+            A simple sketch showing how a user action flows through the interface, server logic, and database.
+          </p>
+        </div>
+
+        <div class="case-board sel-box" data-reveal="up">
+          <span class="sel-handle sel-handle--tl"></span>
+          <span class="sel-handle sel-handle--tr"></span>
+          <span class="sel-handle sel-handle--bl"></span>
+          <span class="sel-handle sel-handle--br"></span>
+          <div class="case-board__head font-mono">
+            <span>architecture.excalidraw</span>
+            <span>{project.method} {project.endpoint}</span>
+          </div>
+          <div class="case-board__svg">
+            <ArchDiagram
+              viewBox={project.diagram.viewBox}
+              nodes={project.diagram.nodes}
+              edges={project.diagram.edges}
+              seed={99 + project.slug.length * 17}
+              pulse
+              label={`System architecture diagram for ${project.title}`}
+            />
+          </div>
+        </div>
+      </section>
+
+      <nav class="case-next sel-box" aria-label="Next project">
+        <a href={localePath(locale, `/work/${nextProject.slug}/`)} class="case-next__link" data-cursor="NEXT">
+          <span class="sel-handle sel-handle--tl"></span>
+          <span class="sel-handle sel-handle--tr"></span>
+          <span class="sel-handle sel-handle--bl"></span>
+          <span class="sel-handle sel-handle--br"></span>
+          <div>
+            <span class="font-mono case-next__label">NEXT PROJECT · {nextProject.category}</span>
+            <h2 class="case-next__title">{nextProject.title}</h2>
+          </div>
+          <span class="case-next__arrow" aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .case-page {
+    padding-top: clamp(5.2rem, 4.4rem + 2vw, 6.8rem);
+    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .case-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .case-back {
+    font-size: var(--t-xs);
+    padding-block: 0.25rem;
+  }
+  .case-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .case-hero {
+    margin-top: clamp(1.35rem, 1rem + 1.4vw, 2.2rem);
+    max-width: 78ch;
+  }
+  .case-title {
+    font-size: clamp(2.4rem, 1.25rem + 4.4vw, 5.2rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.96;
+  }
+  .case-summary {
+    margin-top: 0.9rem;
+    font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.28rem);
+    color: var(--c-muted);
+    line-height: 1.5;
+  }
+  .case-actions {
+    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .case-showcase,
+  .case-gallery,
+  .case-board {
+    margin-top: clamp(1.85rem, 1.5rem + 1.6vw, 2.75rem);
+    padding: clamp(0.95rem, 0.75rem + 0.8vw, 1.45rem);
+    border-radius: 8px;
+    border: 1.75px solid var(--c-accent);
+    background-color: var(--c-surface);
+    background-image: radial-gradient(var(--c-line-soft) 1.1px, transparent 1.1px);
+    background-size: 20px 20px;
+    box-shadow: 7px 7px 0 rgb(91 86 214 / 0.14);
+  }
+  .case-board__head {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+    padding-bottom: 0.75rem;
+    border-bottom: 1px dashed var(--c-line);
+    margin-bottom: 0.85rem;
+  }
+  .case-media,
+  .case-gallery__media {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-line);
+    overflow: hidden;
+    background: var(--c-bg);
+  }
+  .case-media--dark {
+    background: #0a0a0e;
+  }
+  .case-media video,
+  .case-media img,
+  .case-gallery__media img {
+    width: 100%;
+    height: auto;
+    max-height: 68vh;
+    object-fit: contain;
+    display: block;
+    margin-inline: auto;
+  }
+  .case-caption {
+    margin-top: 0.75rem;
+    font-size: 0.98rem;
+    color: var(--c-muted);
+    text-align: center;
+  }
+
+  .case-grid {
+    margin-top: clamp(3rem, 2.2rem + 3vw, 4.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(2rem, 1.4rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .case-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .meta-card {
+    padding: 1.25rem 1.35rem;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--c-line);
+    background: var(--c-surface);
+  }
+  .meta-card__title {
+    font-size: var(--t-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--c-accent-ink);
+    padding-bottom: 0.7rem;
+    border-bottom: 1px dashed var(--c-line);
+    margin-bottom: 0.85rem;
+  }
+  .meta-list {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .meta-list dt {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    color: var(--c-muted);
+  }
+  .meta-list dd {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--c-fg);
+  }
+  .meta-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .meta-tag {
+    padding: 0.3rem 0.65rem;
+    border-radius: 5px;
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+  }
+  .payload-card {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-dark-line);
+    background: var(--c-dark-bg);
+    color: var(--c-dark-fg);
+    overflow: hidden;
+  }
+  .payload-card__head {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0.85rem;
+    background: #1b1b24;
+    font-size: 0.7rem;
+    color: var(--c-dark-muted);
+    border-bottom: 1px solid var(--c-dark-line);
+  }
+  .payload-card__code {
+    padding: 0.9rem 1rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    overflow-x: auto;
+    color: #d6d5ff;
+  }
+
+  .case-prose {
+    display: flex;
+    flex-direction: column;
+    gap: 2.2rem;
+  }
+  .prose-block__title {
+    font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+    color: var(--c-fg);
+  }
+  .prose-block__text {
+    margin-top: 0.65rem;
+    font-size: 1.04rem;
+    line-height: 1.7;
+    color: var(--c-muted);
+    max-width: 62ch;
+  }
+
+  .case-arch {
+    margin-top: clamp(3.5rem, 2.8rem + 3vw, 5.25rem);
+    padding-top: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+    border-top: 1px dashed var(--c-line);
+  }
+  .case-arch__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+  .case-arch__title {
+    font-size: clamp(1.7rem, 1.25rem + 1.8vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  .case-arch__sub {
+    max-width: 56ch;
+    color: var(--c-muted);
+  }
+  .case-board__svg {
+    padding: clamp(0.5rem, 0.4rem + 1vw, 1.5rem);
+  }
+
+  .case-next {
+    margin-top: clamp(4rem, 3rem + 4vw, 6rem);
+  }
+  .case-next__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+    border-radius: var(--radius);
+    border: 1.75px solid var(--c-accent);
+    background: var(--c-accent-soft);
+    color: var(--c-fg);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  }
+  @media (hover: hover) {
+    .case-next__link:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 7px 7px 0 rgb(91 86 214 / 0.2);
+    }
+    .case-next__link:hover .case-next__arrow {
+      translate: 6px 0;
+    }
+  }
+  .case-next__label {
+    font-size: var(--t-xs);
+    color: var(--c-accent-ink);
+  }
+  .case-next__title {
+    margin-top: 0.45rem;
+    font-size: clamp(1.8rem, 1.3rem + 2.2vw, 3.2rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+  }
+  .case-next__arrow {
+    font-size: 2.2rem;
+    color: var(--c-accent-ink);
+    transition: translate 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (max-width: 900px) {
+    .case-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .case-meta,
+    .case-prose {
+      min-width: 0;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+interface Props {
+  href?: string
+  variant?: "primary" | "default" | "dark"
+  external?: boolean
+  type?: "button" | "submit"
+  className?: string
+  cursor?: string
+}
+
+const {
+  href,
+  variant = "default",
+  external = false,
+  type = "button",
+  className = "",
+  cursor,
+} = Astro.props
+
+const cls = `x-btn ${variant === "primary" ? "x-btn--primary" : variant === "dark" ? "x-btn--dark" : ""} ${className}`
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={cls}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer noopener" : undefined}
+      data-cursor={cursor}
+    >
+      <span class="x-btn__fill" aria-hidden="true"></span>
+      <span class="x-btn__handles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <slot />
+      {external && <span class="x-btn__arrow" aria-hidden="true">↗</span>}
+    </a>
+  ) : (
+    <button type={type} class={cls} data-cursor={cursor}>
+      <span class="x-btn__fill" aria-hidden="true"></span>
+      <span class="x-btn__handles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <slot />
+    </button>
+  )
+}

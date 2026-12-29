@@ -1,0 +1,192 @@
+---
+import type { ArchEdge, ArchNode } from "../data/site"
+import { nodePalettes, sketchArrow, sketchRect } from "../lib/sketch"
+
+interface Props {
+  viewBox?: string
+  nodes: ArchNode[]
+  edges: ArchEdge[]
+  seed?: number
+  className?: string
+  label?: string
+  pulse?: boolean
+}
+
+const {
+  viewBox = "0 0 640 240",
+  nodes,
+  edges,
+  seed = 11,
+  className = "",
+  label = "System architecture diagram",
+  pulse = false,
+} = Astro.props
+
+const nodeMap = new Map(nodes.map((n) => [n.id, n]))
+
+function edgePoints(from: ArchNode, to: ArchNode) {
+  const fcx = from.x + from.w / 2
+  const fcy = from.y + from.h / 2
+  const tcx = to.x + to.w / 2
+  const tcy = to.y + to.h / 2
+  if (Math.abs(tcx - fcx) >= Math.abs(tcy - fcy)) {
+    return tcx > fcx
+      ? { x1: from.x + from.w, y1: fcy, x2: to.x, y2: tcy }
+      : { x1: from.x, y1: fcy, x2: to.x + to.w, y2: tcy }
+  }
+  return tcy > fcy
+    ? { x1: fcx, y1: from.y + from.h, x2: tcx, y2: to.y }
+    : { x1: fcx, y1: from.y, x2: tcx, y2: to.y + to.h }
+}
+
+const renderedEdges = edges
+  .map((edge, idx) => {
+    const a = nodeMap.get(edge.from)
+    const b = nodeMap.get(edge.to)
+    if (!a || !b) return null
+    const pts = edgePoints(a, b)
+    const arrow = sketchArrow(pts.x1, pts.y1, pts.x2, pts.y2, {
+      stroke: "#525260",
+      strokeWidth: 1.5,
+      seed: seed + 100 + idx * 7,
+      roughness: 1.15,
+    })
+    return {
+      ...edge,
+      ...pts,
+      ...arrow,
+      mx: (pts.x1 + pts.x2) / 2,
+      my: (pts.y1 + pts.y2) / 2,
+    }
+  })
+  .filter((e): e is NonNullable<typeof e> => e !== null)
+
+const renderedNodes = nodes.map((node, idx) => {
+  const pal = nodePalettes[node.tone]
+  const ops = sketchRect(node.x, node.y, node.w, node.h, {
+    fill: pal.fill,
+    stroke: pal.stroke,
+    strokeWidth: 1.85,
+    roughness: 1.25,
+    seed: seed + idx * 13,
+  })
+  return { ...node, pal, ops }
+})
+---
+
+<svg
+  viewBox={viewBox}
+  class={`arch-svg ${className}`}
+  role="img"
+  aria-label={label}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {
+    renderedEdges.map((e) => (
+      <g class="arch-edge">
+        {e.paths.map((p) => (
+          <path
+            d={p.d}
+            stroke={p.stroke}
+            fill="none"
+            stroke-width={p.strokeWidth}
+            stroke-linecap="round"
+          />
+        ))}
+        <path
+          d={e.headPath}
+          stroke="#525260"
+          fill="none"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        {pulse && (
+          <line
+            x1={e.x1}
+            y1={e.y1}
+            x2={e.x2}
+            y2={e.y2}
+            stroke="#5b56d6"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-dasharray="10 70"
+            opacity="0.8"
+            data-idle-pulse
+          />
+        )}
+        {e.label && (
+          <g transform={`translate(${e.mx.toFixed(1)}, ${(e.my - 9).toFixed(1)})`}>
+            <rect
+              x="-20"
+              y="-9"
+              width="40"
+              height="16"
+              rx="4"
+              fill="#fbfbfd"
+              opacity="0.92"
+            />
+            <text
+              text-anchor="middle"
+              dominant-baseline="middle"
+              font-family="JetBrains Mono, monospace"
+              font-size="9.5"
+              font-weight="500"
+              fill="#3e38a8"
+            >
+              {e.label}
+            </text>
+          </g>
+        )}
+      </g>
+    ))
+  }
+
+  {
+    renderedNodes.map((n) => (
+      <g class="arch-node">
+        {n.ops.map((p) => (
+          <path
+            d={p.d}
+            fill={p.fill ?? "none"}
+            stroke={p.stroke ?? "none"}
+            stroke-width={p.strokeWidth ?? 1.6}
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        ))}
+        <text
+          x={n.x + n.w / 2}
+          y={n.y + n.h / 2 - 6}
+          text-anchor="middle"
+          dominant-baseline="middle"
+          font-family="Excalifont, General Sans, sans-serif"
+          font-size="14"
+          fill={n.pal.text}
+        >
+          {n.label}
+        </text>
+        <text
+          x={n.x + n.w / 2}
+          y={n.y + n.h / 2 + 13}
+          text-anchor="middle"
+          dominant-baseline="middle"
+          font-family="JetBrains Mono, monospace"
+          font-size="9.2"
+          fill={n.pal.stroke}
+        >
+          {n.sub}
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .arch-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+</style>

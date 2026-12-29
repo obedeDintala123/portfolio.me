@@ -1,0 +1,20 @@
+---
+import { site } from "../data/site"
+---
+
+<div id="loader" role="status" aria-label="Loading whiteboard">
+  <div class="loader__card">
+    <span class="sel-handle sel-handle--tl"></span>
+    <span class="sel-handle sel-handle--tr"></span>
+    <span class="sel-handle sel-handle--bl"></span>
+    <span class="sel-handle sel-handle--br"></span>
+    <div class="loader__row">
+      <span class="loader__title" data-loader-out>{site.shortName} Canvas</span>
+      <span class="loader__count" data-loader-out data-loader-count>000ms</span>
+    </div>
+    <p class="loader__meta" data-loader-out data-loader-status>GET /canvas/init · handshake</p>
+    <div class="loader__bar-wrap" aria-hidden="true">
+      <div class="loader__bar" data-loader-bar></div>
+    </div>
+  </div>
+</div>

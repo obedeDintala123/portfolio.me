@@ -1,0 +1,160 @@
+---
+import Base from "../../layouts/Base.astro"
+import SketchButton from "../SketchButton.astro"
+import AboutStackFolders from "../AboutStackFolders"
+import AboutTimeline from "../AboutTimeline.astro"
+import { site } from "../../data/site"
+import type { Locale } from "../../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+---
+
+<Base
+  title="About"
+  description="About Obede Dintala, Software Engineer from Angola working across TypeScript, React, Next.js, Astro, NestJS, PostgreSQL, and low-level C fundamentals."
+  routeLabel="/about"
+>
+  <section class="about-page">
+    <div class="shell">
+      <div class="about-head">
+        <span class="http-badge http-badge--get" data-intro>GET /about/profile · 200 OK</span>
+        <h1 class="about-title" data-split="lines" data-intro>
+          Building interfaces and the systems underneath them.
+        </h1>
+      </div>
+
+      <div class="about-layout">
+        <div class="about-bio">
+          {site.bio.map((paragraph) => <p class="about-p">{paragraph}</p>)}
+
+          <div class="about-cta">
+            <SketchButton href={`mailto:${site.email}`} variant="primary">
+              Email me
+            </SketchButton>
+            <SketchButton href="https://github.com/obedeDintala123" external>
+              GitHub profile
+            </SketchButton>
+          </div>
+        </div>
+
+        <aside class="about-node sel-box" data-reveal="up">
+          <span class="sel-handle sel-handle--tl"></span>
+          <span class="sel-handle sel-handle--tr"></span>
+          <span class="sel-handle sel-handle--bl"></span>
+          <span class="sel-handle sel-handle--br"></span>
+          <div class="about-node__bar font-mono">
+            <span>profile.json</span>
+            <span>200 OK</span>
+          </div>
+          <pre class="about-node__json font-mono"><code>{`{
+  "name": "${site.name}",
+  "role": "${site.role}",
+  "location": "${site.location}",
+  "frontend": ["React", "Next.js", "Astro", "TypeScript"],
+  "backend": ["NestJS", "Node.js", "Express"],
+  "data": ["PostgreSQL", "MySQL", "TypeORM", "Prisma"],
+  "systems": ["C", "Linux", "Networking"],
+  "contact": "${site.email}"
+}`}</code></pre>
+        </aside>
+      </div>
+
+      <section class="stack-section">
+        <div class="section-head">
+          <span class="http-badge http-badge--blue">GET /stack/folders</span>
+          <h2 class="section-title" data-split="lines">Stack &amp; tooling</h2>
+          <p class="section-sub">
+            Hover, tap, or press Enter on any folder to fan out the tools I work with every day.
+          </p>
+        </div>
+        <AboutStackFolders client:visible locale={locale} />
+      </section>
+
+      <AboutTimeline />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-page {
+    padding-top: clamp(6.5rem, 5rem + 3vw, 8.5rem);
+    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .about-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 72ch;
+  }
+  .about-title {
+    font-size: clamp(2.5rem, 1.4rem + 4.5vw, 5.2rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .about-layout {
+    margin-top: clamp(2.5rem, 2rem + 2.5vw, 4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2rem, 1.5rem + 3vw, 4rem);
+    align-items: start;
+  }
+  .about-bio,
+  .about-node {
+    min-width: 0;
+  }
+  .about-bio {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .about-p {
+    font-size: 1.08rem;
+    line-height: 1.68;
+    color: var(--c-muted);
+    max-width: 60ch;
+  }
+  .about-cta {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+  .about-node {
+    border-radius: var(--radius-sm);
+    border: 1.75px solid var(--c-accent);
+    background: var(--c-dark-bg);
+    color: var(--c-dark-fg);
+    box-shadow: 6px 6px 0 rgb(91 86 214 / 0.16);
+    overflow: hidden;
+  }
+  .about-node__bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 0.95rem;
+    background: #1b1b24;
+    border-bottom: 1px solid var(--c-dark-line);
+    font-size: 0.72rem;
+    color: #a9a6ff;
+  }
+  .about-node__json {
+    padding: 1.1rem 1.25rem;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    color: #e4e4f4;
+  }
+
+  .stack-section {
+    margin-top: clamp(4.5rem, 3.2rem + 5vw, 7rem);
+    padding-top: clamp(3rem, 2.5rem + 3vw, 4.5rem);
+    border-top: 1px dashed var(--c-line);
+  }
+
+  @media (max-width: 960px) {
+    .about-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

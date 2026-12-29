@@ -1,17 +1,38 @@
 ---
-import Layout from "@/layouts/main.astro"
-import { Button } from "@/components/ui/button"
+import { getRelativeLocaleUrl } from "astro:i18n"
+import Base from "../layouts/Base.astro"
+import { t, type Locale } from "../i18n/utils"
+import { site } from "../data/site"
+
+const locale: Locale = "pt"
+const portugueseUrl = getRelativeLocaleUrl("pt", "")
 ---
 
-<Layout>
-  <div class="flex min-h-svh p-6">
-    <div class="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-      <div>
-        <h1 class="font-medium">Project ready!</h1>
-        <p>You may now add components and start building.</p>
-        <p>We've already added the button component for you.</p>
-        <Button client:load className="mt-2">Button</Button>
-      </div>
-    </div>
-  </div>
-</Layout>
+<Base title={site.title} description={site.description} routeLabel="/">
+  <meta http-equiv="refresh" content={`0;url=${portugueseUrl}`} slot="head" />
+  <section class="root-redirect shell">
+    <span class="http-badge http-badge--get">GET {portugueseUrl}</span>
+    <h1>{t(locale, "Opening Portuguese portfolio")}</h1>
+    <p>{t(locale, "You are being redirected to the Portuguese version.")}</p>
+    <a class="sketch-link" href={portugueseUrl}>{t(locale, "Continue to the Portuguese version →")}</a>
+  </section>
+</Base>
+
+<style>
+  .root-redirect {
+    min-height: 45svh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .root-redirect h1 {
+    max-width: 18ch;
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .root-redirect p { color: var(--c-muted); }
+</style>
+---

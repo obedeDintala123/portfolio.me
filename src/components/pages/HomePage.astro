@@ -1,0 +1,911 @@
+---
+import Base from "../../layouts/Base.astro"
+import ArchDiagram from "../ArchDiagram.astro"
+import SketchButton from "../SketchButton.astro"
+import SystemTopology from "../SystemTopology.astro"
+import HeroRobot from "../HeroRobot"
+import { featuredSlugs, projects, publicRepos, site, stackMarquee } from "../../data/site"
+import { localePath, t, type Locale } from "../../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
+const featuredProjects = featuredSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter((p): p is (typeof projects)[number] => Boolean(p))
+---
+
+<Base routeLabel="/">
+  <!-- SECTION 1: ULTRA-MINIMAL HERO (Carmelo Bisignano composition in Excalidraw language) -->
+  <section class="hero" data-hero-stage>
+    <!-- Subtle calm background sketch marks (barely visible, pointer-reactive depth) -->
+    <svg class="hero__ambient" viewBox="0 0 1440 900" aria-hidden="true" data-hero-ambient>
+      <circle cx="1090" cy="480" r="240" fill="none" stroke="#5b56d6" stroke-width="1" stroke-dasharray="6 8" opacity="0.14" />
+      <circle cx="1090" cy="480" r="360" fill="none" stroke="#1b1b1f" stroke-width="1" stroke-dasharray="3 10" opacity="0.07" />
+      <path d="M 880 650 Q 1060 540 1240 420" fill="none" stroke="#5b56d6" stroke-width="1.2" stroke-dasharray="5 7" opacity="0.16" />
+    </svg>
+
+    <div class="hero__stage">
+      <div class="shell hero__grid">
+        <div class="hero__inner">
+          <p class="hero__roles font-mono" data-reveal="up" data-intro>
+            <span class="sr-only">Obede Dintala, Software Engineer, Full-Stack Developer, API Designer</span>
+            <span data-hero-type aria-hidden="true">{site.name}</span>
+            <i class="hero__caret" aria-hidden="true"></i>
+          </p>
+
+          <h1 class="hero__title" data-split="lines" data-intro>
+            I build clean web apps and <strong>the systems behind them.</strong>
+          </h1>
+
+          <p class="hero__lead" data-reveal="up" data-intro data-delay="0.12">
+            Websites, online stores, and APIs built with React, Next.js, Astro, NestJS and PostgreSQL.
+          </p>
+
+          <div class="hero__cta-row" data-reveal="up" data-intro data-delay="0.2">
+            <a href={localePath(locale, "#work")} class="hero__cta" data-magnetic="0.18" data-cursor="SCROLL">
+              <span class="x-btn__fill" aria-hidden="true"></span>
+              <span class="x-btn__handles" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+              <span>View selected work</span>
+              <span class="x-btn__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__robot-wrap" data-reveal="scale" data-intro data-delay="0.18">
+          <div class="hero__robot-stage">
+            <HeroRobot client:only="react" />
+          </div>
+          <p class="hero__robot-hint font-sketch" aria-hidden="true">
+            tap or point to open visor
+          </p>
+        </div>
+      </div>
+
+      <div class="shell hero__foot font-mono" aria-hidden="true">
+        <span>{site.location.toUpperCase()} &middot; <span data-live-clock>--:--</span></span>
+        <span>GET /work &darr;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: SELECTED WORK (Previews <-> Diagrams) -->
+  <section id="work" class="work-section" data-work-section>
+    <div class="shell">
+      <div class="work-top">
+        <div class="section-head">
+          <span class="http-badge http-badge--get" data-scramble>GET /work?featured=3</span>
+          <h2 class="section-title" data-split="lines">Featured projects</h2>
+          <p class="section-sub">
+            {t(locale, "Three highlights shipped recently. Switch between screenshots or diagrams, or browse all {count} repositories on the Works page.", { count: publicRepos.length })}
+          </p>
+        </div>
+
+        <div class="view-toggle" role="group" aria-label="Project view mode">
+          <button
+            type="button"
+            class="view-toggle__btn is-active"
+            data-view-btn="previews"
+            aria-pressed="true"
+          >
+            Previews
+          </button>
+          <button
+            type="button"
+            class="view-toggle__btn"
+            data-view-btn="diagrams"
+            aria-pressed="false"
+          >
+            Diagrams
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode A & B: 3 Featured Projects (Stock Manager API, Blog & API, Yummy Restaurant) -->
+      <div class="work-grid work-grid--featured" data-work-grid data-card-mode="previews">
+        {
+          featuredProjects.map((p, idx) => (
+            <article
+              class="work-card work-card--featured sel-box"
+              data-reveal="up"
+              data-delay={String(idx * 0.07)}
+            >
+              <a
+                href={localePath(locale, `/work/${p.slug}/`)}
+                class="work-card__link"
+                data-cursor={p.videoUrl ? "WATCH DEMO" : "OPEN"}
+              >
+                <span class="sel-handle sel-handle--tl work-card__handle"></span>
+                <span class="sel-handle sel-handle--tr work-card__handle"></span>
+                <span class="sel-handle sel-handle--bl work-card__handle"></span>
+                <span class="sel-handle sel-handle--br work-card__handle"></span>
+
+                <div class="work-card__head">
+                  <span class={`http-badge http-badge--${p.tone === "violet" ? "post" : p.tone}`}>
+                    {p.category}
+                  </span>
+                  <div class="work-card__meta">
+                    {p.videoUrl && <span class="video-pill font-mono">&#9654; Video</span>}
+                    <span class="font-mono work-card__year">{p.year}</span>
+                  </div>
+                </div>
+
+                <!-- Visual screenshot / video poster (default) -->
+                <div class={`work-card__media ${p.image.darkBg ? "work-card__media--dark" : ""}`} data-reveal="clip">
+                  <img
+                    src={p.image.src}
+                    alt={p.image.alt}
+                    width="1280"
+                    height="720"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+
+                <!-- Hand-drawn system diagram (shown when Diagrams view is selected) -->
+                <div class="work-card__diagram">
+                  <ArchDiagram
+                    viewBox={p.diagram.viewBox}
+                    nodes={p.diagram.nodes}
+                    edges={p.diagram.edges}
+                    seed={40 + idx * 31}
+                    pulse={idx === 0}
+                    label={`${p.title} architecture diagram`}
+                  />
+                </div>
+
+                <div class="work-card__body">
+                  <div class="work-card__title-row">
+                    <h3 class="work-card__title">{p.title}</h3>
+                    <span class="work-card__arrow" aria-hidden="true">↗</span>
+                  </div>
+                  <p class="work-card__summary">{p.plainSummary}</p>
+                  <div class="work-card__tags">
+                    {p.stack.map((t) => (
+                      <span class="tag-chip">{t}</span>
+                    ))}
+                    <span class="tag-chip tag-chip--ep">{p.method} {p.endpoint}</span>
+                  </div>
+                </div>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <div class="work-all-row">
+        <SketchButton href={localePath(locale, "/works/")} variant="primary" cursor="ALL WORKS">
+          {t(locale, "View all {count} projects & repos →", { count: publicRepos.length })}
+        </SketchButton>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2.5: PINNED WORD-BY-WORD STORY (carmelobisignano.com scroll story) -->
+  <section class="story-section" data-story aria-label="Engineering approach">
+    <div class="shell story-section__inner">
+      <span class="http-badge http-badge--post">NOTE /approach</span>
+      <p class="story__line" data-story-line>
+        Good software feels effortless on screen because every button, API route, and database rule behind it was thought through clearly.
+      </p>
+      <div class="story-meta font-mono" aria-hidden="true">
+        <span>Scroll to read</span>
+        <span class="story-bar"><i data-story-bar></i></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE "HOW IT WORKS" SYSTEM TOPOLOGY -->
+  <SystemTopology />
+
+  <!-- SECTION 4: VELOCITY-LINKED TECH STACK MARQUEE -->
+  <section class="marquee-section" aria-label="Core technologies">
+    <div class="marquee" data-marquee>
+      <div class="marquee__track" data-track>
+        {
+          [...stackMarquee, ...stackMarquee].map((tech, idx) => (
+            <span class="marquee__chip" aria-hidden={idx >= stackMarquee.length ? "true" : undefined}>
+              <span class="marquee__dot" aria-hidden="true"></span>
+              {tech}
+            </span>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: ABOUT SNAPSHOT (Asymmetric Pair) -->
+  <section id="about-snap" class="about-snap">
+    <div class="shell about-snap__grid">
+      <div class="about-snap__card sel-box" data-reveal="up">
+        <span class="sel-handle sel-handle--tl"></span>
+        <span class="sel-handle sel-handle--tr"></span>
+        <span class="sel-handle sel-handle--bl"></span>
+        <span class="sel-handle sel-handle--br"></span>
+        <div class="about-card__head font-mono">
+          <span>{t(locale, "engineer.node")}</span>
+          <span class="http-badge http-badge--get">{t(locale, "ONLINE")}</span>
+        </div>
+        <div class="about-card__body">
+          <div class="about-avatar font-sketch" aria-hidden="true">OD</div>
+          <dl class="about-kv font-mono">
+            <div>
+              <dt>{t(locale, "name")}</dt>
+              <dd>{site.name}</dd>
+            </div>
+            <div>
+              <dt>{t(locale, "role")}</dt>
+              <dd>{site.role}</dd>
+            </div>
+            <div>
+              <dt>{t(locale, "base")}</dt>
+              <dd>{site.location}</dd>
+            </div>
+            <div>
+              <dt>{t(locale, "focus")}</dt>
+              <dd>{t(locale, "Web, REST APIs, C")}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="about-snap__copy">
+        <span class="http-badge http-badge--yellow" data-scramble>{t(locale, "GET /about/summary")}</span>
+        <h2 class="section-title" data-split="lines">{t(locale, "Clear interfaces, reliable systems.")}</h2>
+        <p class="about-snap__lead">{t(locale, site.bio[0])} {t(locale, site.bio[1])}</p>
+        <p class="about-snap__text">{t(locale, site.bio[2])}</p>
+        <div class="about-snap__actions">
+          <SketchButton href={localePath(locale, "/about/")} variant="primary" cursor="READ">
+            {t(locale, "Full profile & stack")}
+          </SketchButton>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Ultra-minimal Hero (Carmelo Bisignano composition in Excalidraw language) */
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    overflow: clip;
+  }
+  .hero__ambient {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hero__stage {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: clamp(6rem, 5rem + 3vw, 8rem);
+    padding-bottom: clamp(4.5rem, 3.5rem + 2vw, 5.5rem);
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+    align-items: center;
+  }
+  .hero__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1.15rem, 0.9rem + 0.9vw, 1.65rem);
+  }
+  .hero__robot-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .hero__robot-stage {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 4 / 5;
+  }
+  .hero__robot-hint {
+    margin-top: 0.65rem;
+    font-size: 0.92rem;
+    color: var(--c-muted);
+    letter-spacing: 0.01em;
+    opacity: 0.85;
+  }
+  .hero__roles {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: clamp(0.75rem, 0.72rem + 0.14vw, 0.85rem);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--c-accent);
+    min-height: 1.4em;
+  }
+  .hero__caret {
+    display: inline-block;
+    width: 2px;
+    height: 1.05em;
+    background: var(--c-accent);
+    animation: hero-caret-blink 1s steps(1) infinite;
+  }
+  @keyframes hero-caret-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  .hero__title {
+    max-width: 23ch;
+    font-size: clamp(2.5rem, 1.15rem + 4.4vw, 5.2rem);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    line-height: 1.04;
+    color: var(--c-fg);
+  }
+  .hero__title strong {
+    font-weight: 700;
+    color: var(--c-fg);
+  }
+  .hero__lead {
+    max-width: 58ch;
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.24rem);
+    line-height: 1.5;
+    color: var(--c-muted);
+  }
+  .hero__cta-row {
+    margin-top: clamp(1rem, 0.7rem + 1.4vw, 2.2rem);
+  }
+  .hero__cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 50px;
+    padding: 0.85rem 1.55rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--c-fg);
+    background: var(--c-fg);
+    color: #ffffff;
+    font-size: var(--t-s);
+    font-weight: 500;
+    isolation: isolate;
+    transition: border-color 0.28s ease, color 0.28s ease, transform 0.2s ease;
+  }
+  .hero__cta .x-btn__fill {
+    background: var(--c-accent);
+  }
+  :global(html[data-theme="dark"]) .hero__cta {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: #ffffff;
+  }
+  :global(html[data-theme="dark"]) .hero__cta .x-btn__fill {
+    background: var(--c-dark-surface);
+  }
+  @media (hover: hover) {
+    .hero__cta:hover {
+      border-color: var(--c-accent);
+    }
+    .hero__cta:hover .x-btn__fill {
+      transform: scaleX(1);
+    }
+    .hero__cta:hover .x-btn__handles {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .hero__cta:hover .x-btn__arrow {
+      translate: 4px 0;
+    }
+  }
+  .hero__cta:focus-visible .x-btn__fill {
+    transform: scaleX(1);
+  }
+  .hero__cta:focus-visible .x-btn__handles {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .hero__foot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(1.25rem, 1rem + 1vw, 2rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--c-muted);
+    pointer-events: none;
+  }
+
+  /* Shared Section Headers */
+  :global(.section-head) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+  :global(.section-title) {
+    font-size: var(--t-xl);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    color: var(--c-fg);
+  }
+  :global(.section-sub) {
+    max-width: 56ch;
+    color: var(--c-muted);
+    font-size: var(--t-body);
+  }
+
+  /* Work Section */
+  .work-section {
+    position: relative;
+    z-index: 2;
+    background-color: var(--c-bg);
+    background-image: radial-gradient(var(--c-dot) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+    border-top: 1px dashed var(--c-line);
+  }
+  .work-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+  .view-toggle {
+    display: inline-flex;
+    flex-wrap: wrap;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    border: 1.25px solid var(--c-line);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-tool);
+    gap: 0.15rem;
+  }
+  .view-toggle__btn {
+    min-height: 36px;
+    padding: 0.35rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    color: var(--c-muted);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .view-toggle__btn:hover {
+      background: var(--c-bg);
+      border-color: var(--c-accent);
+      color: var(--c-accent-ink);
+      transform: translateY(-1px);
+    }
+  }
+  .view-toggle__btn:focus-visible {
+    border-color: var(--c-accent);
+    color: var(--c-accent-ink);
+  }
+  .view-toggle__btn.is-active {
+    background: var(--c-accent-soft);
+    border-color: rgb(91 86 214 / 0.35);
+    color: var(--c-accent-ink);
+  }
+
+  .work-grid {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(1.25rem, 1rem + 1vw, 1.85rem);
+  }
+  .work-card {
+    grid-column: span 6;
+  }
+  .work-card--wide {
+    grid-column: span 7;
+  }
+  .work-card--tall {
+    grid-column: span 5;
+  }
+  .work-grid--featured {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .work-card--featured {
+    grid-column: span 1;
+  }
+  .work-all-row {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+  }
+  .work-card__link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(1.1rem, 0.9rem + 0.7vw, 1.5rem);
+    border-radius: var(--radius);
+    border: 1.6px solid var(--c-line);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sketch);
+    transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .work-card__handle {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  @media (hover: hover) {
+    .work-card__link:hover {
+      border-color: var(--c-accent);
+      box-shadow: 7px 7px 0 rgb(91 86 214 / 0.16);
+      transform: translate(-2px, -3px);
+    }
+    .work-card__link:hover .work-card__handle {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .work-card__link:hover .work-card__arrow {
+      translate: 3px -3px;
+    }
+    .work-card__link:hover .work-card__media img {
+      transform: scale(1.03);
+    }
+  }
+  .work-card__link:focus-visible {
+    border-color: var(--c-accent);
+  }
+  .work-card__link:focus-visible .work-card__handle {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .work-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .work-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .video-pill {
+    padding: 0.18rem 0.48rem;
+    border-radius: 4px;
+    background: var(--c-accent-soft);
+    color: var(--c-accent-ink);
+    font-size: 0.68rem;
+    font-weight: 500;
+  }
+  .work-card__year {
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+  }
+
+  /* Toggle between Previews (default) and Diagrams */
+  .work-grid[data-card-mode="previews"] .work-card__diagram {
+    display: none;
+  }
+  .work-grid[data-card-mode="diagrams"] .work-card__media {
+    display: none;
+  }
+
+  .work-card__media {
+    margin-top: 1.05rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-line);
+    background: var(--c-bg);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+  }
+  .work-card__media--dark {
+    background: #0a0a0d;
+  }
+  .work-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .work-card__media--dark img {
+    object-position: center;
+  }
+
+  .work-card__diagram {
+    margin-top: 1.05rem;
+    padding: 0.9rem;
+    aspect-ratio: 16 / 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--c-line);
+    background-color: var(--c-bg);
+    background-image: radial-gradient(var(--c-line-soft) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .work-card__diagram :global(svg) {
+    max-height: 100%;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .work-card__body {
+    margin-top: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+  }
+  .work-card__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .work-card__title {
+    font-size: var(--t-l);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--c-fg);
+  }
+  .work-card__arrow {
+    font-size: 1.35rem;
+    color: var(--c-accent-ink);
+    transition: translate 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .work-card__summary {
+    color: var(--c-muted);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+  .work-card__tags {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .tag-chip {
+    padding: 0.22rem 0.55rem;
+    border-radius: 5px;
+    border: 1px solid var(--c-line-soft);
+    background: var(--c-bg);
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    color: var(--c-muted);
+  }
+  .tag-chip--ep {
+    color: var(--c-accent-ink);
+    border-color: rgb(91 86 214 / 0.24);
+    background: var(--c-accent-soft);
+  }
+
+  /* Pinned Word-by-Word Scroll Story (carmelobisignano.com) */
+  .story-section {
+    position: relative;
+    z-index: 2;
+    min-height: 92svh;
+    display: flex;
+    align-items: center;
+    background-color: var(--c-bg);
+    background-image: radial-gradient(var(--c-dot) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    border-top: 1px dashed var(--c-line);
+    padding-block: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .story-section__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(1.25rem, 1rem + 1.5vw, 2.25rem);
+  }
+  .story__line {
+    font-size: clamp(2rem, 1.1rem + 3.8vw, 4.65rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.06;
+    max-width: 22ch;
+    color: var(--c-fg);
+  }
+  .story-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+  }
+  .story-bar {
+    display: block;
+    width: 110px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--c-line-soft);
+    overflow: hidden;
+  }
+  .story-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--c-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  /* Marquee */
+  .marquee-section {
+    position: relative;
+    z-index: 2;
+    padding-block: clamp(1.5rem, 1rem + 1.5vw, 2.5rem);
+    border-top: 1px dashed var(--c-line);
+    border-bottom: 1px dashed var(--c-line);
+    background: var(--c-surface);
+    overflow: hidden;
+  }
+  .marquee__track {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+  }
+  .marquee__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--c-line);
+    background: var(--c-bg);
+    font-family: var(--f-sketch);
+    font-size: 1.15rem;
+    color: var(--c-fg);
+    white-space: nowrap;
+  }
+  .marquee__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--c-accent);
+  }
+
+  /* About Snapshot */
+  .about-snap {
+    position: relative;
+    z-index: 2;
+    background-color: var(--c-bg);
+    background-image: radial-gradient(var(--c-dot) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
+  }
+  .about-snap__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 1.5rem + 3vw, 4.5rem);
+    align-items: center;
+  }
+  .about-snap__card {
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1.75px solid var(--c-accent);
+    background: var(--c-surface);
+    box-shadow: 6px 6px 0 rgb(91 86 214 / 0.14);
+  }
+  .about-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--t-xs);
+    color: var(--c-muted);
+    padding-bottom: 0.9rem;
+    border-bottom: 1px dashed var(--c-line);
+  }
+  .about-card__body {
+    margin-top: 1.25rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .about-avatar {
+    display: grid;
+    place-items: center;
+    width: 84px;
+    height: 84px;
+    border-radius: 10px;
+    background: var(--n-violet);
+    border: 2px solid var(--c-accent);
+    font-size: 2rem;
+    color: var(--c-accent-ink);
+  }
+  .about-kv {
+    display: grid;
+    gap: 0.45rem;
+    font-size: var(--t-xs);
+  }
+  .about-kv div {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+  .about-kv dt {
+    color: var(--c-muted);
+    min-width: 48px;
+  }
+  .about-kv dd {
+    color: var(--c-fg);
+    font-weight: 500;
+  }
+  .about-snap__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .about-snap__lead {
+    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
+    color: var(--c-fg);
+    max-width: 52ch;
+    line-height: 1.5;
+  }
+  .about-snap__text {
+    color: var(--c-muted);
+    max-width: 56ch;
+    line-height: 1.62;
+  }
+  .about-snap__actions {
+    margin-top: 0.5rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .hero__stage {
+      padding-top: 6rem;
+      padding-bottom: 4.5rem;
+    }
+    .hero__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+    .hero__robot-wrap {
+      max-width: 360px;
+      margin-inline: auto;
+    }
+    .about-snap__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .work-grid--featured {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .work-card,
+    .work-card--wide,
+    .work-card--tall,
+    .work-card--featured {
+      grid-column: span 1;
+    }
+  }
+  @media (max-width: 480px) {
+    .hero__title {
+      font-size: clamp(2.15rem, 10.2vw, 2.95rem);
+    }
+    .hero__foot {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+    }
+    .about-card__body {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

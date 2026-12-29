@@ -1,0 +1,140 @@
+---
+import { ClientRouter } from "astro:transitions"
+import { site } from "../data/site"
+import Header from "../components/Header.astro"
+import Footer from "../components/Footer.astro"
+import Loader from "../components/Loader.astro"
+import { t } from "../i18n/utils"
+import type { Locale } from "../i18n/ui"
+import "../styles/tokens.css"
+import "../styles/engine.css"
+
+interface Props {
+  title?: string
+  description?: string
+  image?: string
+  routeLabel?: string
+  schema?: Record<string, unknown>
+}
+
+const {
+  title,
+  description = site.description,
+  image = "/og.png",
+  routeLabel = "/",
+  schema,
+} = Astro.props
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+const translatedTitle = title ? t(locale, title) : t(locale, site.title)
+const translatedDescription = t(locale, description)
+const fullTitle = title ? `${translatedTitle} | ${site.name}` : translatedTitle
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href
+const ogImage = new URL(image, Astro.site ?? site.url).href
+
+const personSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
+  address: { "@type": "PostalAddress", addressCountry: "AO" },
+}
+---
+
+<!doctype html>
+<html lang={locale === "pt" ? "pt-AO" : "en"} data-locale={locale} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={translatedDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#fbfbfd" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={translatedDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={translatedDescription} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link
+      rel="preload"
+      href="/fonts/general-sans-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/excalifont-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(schema ?? personSchema)}
+    />
+
+    <script is:inline>
+      document.documentElement.classList.add("js")
+    </script>
+
+    <ClientRouter fallback="swap" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="page-progress" data-page-progress aria-hidden="true"></div>
+
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="curtain__panel">
+        <div class="curtain__box">
+          <span class="sel-handle sel-handle--tl"></span>
+          <span class="sel-handle sel-handle--tr"></span>
+          <span class="sel-handle sel-handle--bl"></span>
+          <span class="sel-handle sel-handle--br"></span>
+          <span class="curtain__label" data-curtain-route>GET /</span>
+          <span class="curtain__status" data-curtain-status>DISPATCHING...</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="cursor" transition:persist="cursor" aria-hidden="true">
+      <span data-cursor-label></span>
+    </div>
+
+    <Loader />
+    <Header routeLabel={Astro.url.pathname} locale={locale} />
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+
+    <div class="canvas-hud canvas-hud--left" aria-hidden="true" data-hud-coords>
+      x:0  y:0  zoom:100%
+    </div>
+    <div class="canvas-hud canvas-hud--right" aria-hidden="true" data-hud-route>
+      ROUTE: {routeLabel} · 00%
+    </div>
+
+    <script>
+      import { start } from "../engine/astro"
+      import { setupMotion } from "../motion/setup"
+      start(setupMotion)
+    </script>
+  </body>
+</html>

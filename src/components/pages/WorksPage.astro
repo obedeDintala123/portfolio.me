@@ -1,0 +1,404 @@
+---
+import Base from "../../layouts/Base.astro"
+import SketchButton from "../SketchButton.astro"
+import PrismHeroScrollShowcase from "../ui/prism-hero-scroll-showcase"
+import { projects, publicRepos, site } from "../../data/site"
+import { localePath, t, type Locale } from "../../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
+const prismItems = projects.map((p) => ({
+  title: t(locale, p.title),
+  subtitle: t(locale, p.plainSummary),
+  date: p.year,
+  tag: t(locale, p.category),
+  image: p.image.src,
+  color:
+    p.tone === "blue"
+      ? "#2563eb"
+      : p.tone === "green"
+        ? "#16a34a"
+        : p.tone === "yellow"
+          ? "#ca8a04"
+          : p.tone === "coral"
+            ? "#dc2626"
+            : "#5b56d6",
+  href: localePath(locale, `/work/${p.slug}/`),
+}))
+
+const projectBySlug = new Map(projects.map((p) => [p.slug, p]))
+const categories = ["All", "Web Apps", "APIs", "Systems (C)", "Labs"] as const
+
+const toneByCategory: Record<string, string> = {
+  "Web Apps": "blue",
+  APIs: "post",
+  "Systems (C)": "yellow",
+  Labs: "green",
+}
+const worksHeading = "Every public build & repository."
+const worksSummary = `${site.name}'s public GitHub repositories, from live full-stack web apps and REST APIs to C systems fundamentals and networking labs.`
+---
+
+<Base
+  title="All Works"
+  description={t(locale, `Explore all ${publicRepos.length} public software engineering repositories by ${site.name}: web apps, REST APIs, C systems projects, and networking labs.`)}
+  routeLabel="/works"
+>
+  <PrismHeroScrollShowcase
+    client:load
+    heroWord={t(locale, "WORKS")}
+    statementTitle={t(locale, "Built end to end.")}
+    locale={locale}
+    statementSub={t(locale, "Scroll down to explore all {count} public repositories by {name}.", { count: publicRepos.length, name: site.name })}
+    accent="#5b56d6"
+    projects={prismItems}
+    scrollLength={300}
+  />
+
+  <section class="works-page" id="repos">
+    <div class="shell">
+      <header class="works-head">
+        <span class="http-badge http-badge--get" data-intro>
+          {t(locale, "GET /works · {count} PUBLIC REPOS", { count: publicRepos.length })}
+        </span>
+        <h1 class="works-title" data-split="lines">
+          {t(locale, worksHeading)}
+        </h1>
+        <p class="works-sub" data-reveal="up" data-intro data-delay="0.1">
+          {t(locale, worksSummary)}
+        </p>
+
+        <div class="works-filters" role="group" aria-label={t(locale, "Filter repositories by category")} data-repo-filters>
+          {
+            categories.map((cat, idx) => {
+              const count =
+                cat === "All"
+                  ? publicRepos.length
+                  : publicRepos.filter((r) => r.category === cat).length
+              return (
+                <button
+                  type="button"
+                  class={`filter-btn ${idx === 0 ? "is-active" : ""}`}
+                  data-filter-btn={cat}
+                  aria-pressed={idx === 0 ? "true" : "false"}
+                >
+                  <span>{cat}</span>
+                  <span class="font-mono filter-count">{count}</span>
+                </button>
+              )
+            })
+          }
+        </div>
+      </header>
+
+      <div class="works-grid" data-repo-grid>
+        {
+          publicRepos.map((repo, idx) => {
+            const featured = repo.caseSlug ? projectBySlug.get(repo.caseSlug) : undefined
+            const badgeTone = toneByCategory[repo.category] || "blue"
+            return (
+              <article
+                class={`repo-card sel-box ${featured ? "repo-card--featured" : ""}`}
+                data-repo-card
+                data-category={repo.category}
+                data-reveal="up"
+                data-delay={String((idx % 3) * 0.04)}
+              >
+                <span class="sel-handle sel-handle--tl repo-card__handle"></span>
+                <span class="sel-handle sel-handle--tr repo-card__handle"></span>
+                <span class="sel-handle sel-handle--bl repo-card__handle"></span>
+                <span class="sel-handle sel-handle--br repo-card__handle"></span>
+
+                <div class="repo-card__top">
+                  <span class={`http-badge http-badge--${badgeTone}`}>{t(locale, repo.category)}</span>
+                  <span class="font-mono repo-card__date">{repo.pushedAt}</span>
+                </div>
+
+                {featured && (
+                  <a
+                    href={localePath(locale, `/work/${featured.slug}/`)}
+                    class={`repo-card__media ${featured.image.darkBg ? "repo-card__media--dark" : ""}`}
+                    data-cursor="CASE STUDY"
+                  >
+                    <img
+                      src={featured.image.src}
+                      alt={featured.image.alt}
+                      width="1280"
+                      height="720"
+                      loading={idx < 4 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
+                  </a>
+                )}
+
+                <div class="repo-card__body">
+                  <div class="repo-card__title-row">
+                    <h2 class="repo-card__title">
+                      {featured ? (
+                        <a href={localePath(locale, `/work/${featured.slug}/`)} class="sketch-link">
+                          {repo.name}
+                        </a>
+                      ) : (
+                        repo.name
+                      )}
+                    </h2>
+                    <span class="font-mono repo-card__lang">{repo.language}</span>
+                  </div>
+                  <p class="repo-card__desc">{t(locale, repo.description)}</p>
+                </div>
+
+                <div class="repo-card__actions">
+                  {featured && (
+                    <a href={localePath(locale, `/work/${featured.slug}/`)} class="repo-act repo-act--primary">
+                      {t(locale, "Case study →")}
+                    </a>
+                  )}
+                  {repo.liveUrl && (
+                    <a
+                      href={repo.liveUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      class="repo-act"
+                    >
+                      {t(locale, "Live site ↗")}
+                    </a>
+                  )}
+                  <a
+                    href={repo.repoUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="repo-act"
+                  >
+                    {t(locale, "GitHub ↗")}
+                  </a>
+                </div>
+              </article>
+            )
+          })
+        }
+      </div>
+
+      <div class="works-foot">
+        <SketchButton href="https://github.com/obedeDintala123?tab=repositories" external>
+        {t(locale, "Browse all on GitHub")}
+        </SketchButton>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .works-page {
+    padding-top: clamp(6.2rem, 5rem + 2.8vw, 8.2rem);
+    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .works-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 72ch;
+  }
+  .works-title {
+    font-size: clamp(2.5rem, 1.35rem + 4.4vw, 5.1rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .works-sub {
+    font-size: clamp(1rem, 0.95rem + 0.3vw, 1.18rem);
+    color: var(--c-muted);
+    line-height: 1.55;
+    max-width: 58ch;
+  }
+
+  .works-filters {
+    margin-top: 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-sm);
+    border: 1.25px solid var(--c-line);
+    background: var(--c-surface);
+    font-size: var(--t-s);
+    font-weight: 500;
+    color: var(--c-fg);
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @media (hover: hover) {
+    .filter-btn:hover {
+      border-color: var(--c-accent);
+      transform: translateY(-1px);
+    }
+  }
+  .filter-btn.is-active {
+    background: var(--c-accent);
+    border-color: var(--c-accent);
+    color: #ffffff;
+  }
+  .filter-count {
+    font-size: 0.7rem;
+    opacity: 1;
+  }
+
+  .works-grid {
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.15rem, 0.9rem + 1vw, 1.6rem);
+  }
+  .repo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.2rem;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--c-line);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sketch);
+    transition: border-color 0.26s ease, box-shadow 0.26s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .repo-card[hidden] {
+    display: none;
+  }
+  .repo-card--featured {
+    border-color: rgb(91 86 214 / 0.38);
+  }
+  .repo-card__handle {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  @media (hover: hover) {
+    .repo-card:hover {
+      border-color: var(--c-accent);
+      box-shadow: 6px 6px 0 rgb(91 86 214 / 0.16);
+      transform: translate(-2px, -3px);
+    }
+    .repo-card:hover .repo-card__handle {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .repo-card:hover .repo-card__media img {
+      transform: scale(1.03);
+    }
+  }
+  .repo-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .repo-card__date {
+    font-size: 0.72rem;
+    color: var(--c-muted);
+  }
+  .repo-card__media {
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--c-line);
+    overflow: hidden;
+    background: var(--c-bg);
+  }
+  .repo-card__media--dark {
+    background: #0a0a0d;
+  }
+  .repo-card__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .repo-card__media--dark img {
+    object-position: center;
+  }
+  .repo-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    flex: 1;
+  }
+  .repo-card__title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .repo-card__title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--c-fg);
+    word-break: break-word;
+  }
+  .repo-card__lang {
+    font-size: 0.7rem;
+    color: var(--c-muted);
+    white-space: nowrap;
+  }
+  .repo-card__desc {
+    font-size: 0.92rem;
+    line-height: 1.52;
+    color: var(--c-muted);
+  }
+  .repo-card__actions {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--c-line-soft);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.95rem;
+  }
+  .repo-act {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    font-family: var(--f-mono);
+    font-size: 0.73rem;
+    font-weight: 500;
+    color: var(--c-fg);
+    border-bottom: 1px solid var(--c-line);
+    padding-bottom: 1px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .repo-act--primary {
+    color: var(--c-accent-ink);
+    border-color: var(--c-accent);
+  }
+  .repo-act:focus-visible {
+    outline: 2px solid var(--c-accent);
+    outline-offset: 4px;
+    border-radius: 2px;
+    color: var(--c-accent-ink);
+  }
+  @media (hover: hover) {
+    .repo-act:hover {
+      color: var(--c-accent-ink);
+      border-color: var(--c-accent);
+    }
+  }
+  .works-foot {
+    margin-top: 3rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (max-width: 1024px) {
+    .works-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .works-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

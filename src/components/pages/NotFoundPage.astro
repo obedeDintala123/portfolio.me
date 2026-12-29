@@ -1,0 +1,126 @@
+---
+import Base from "../../layouts/Base.astro"
+import SketchButton from "../SketchButton.astro"
+import { sketchArrow, sketchRect } from "../../lib/sketch"
+import { localePath, type Locale } from "../../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
+const box = sketchRect(18, 22, 220, 96, {
+  fill: "#ffe3e3",
+  stroke: "#a61e1e",
+  strokeWidth: 2,
+  roughness: 1.35,
+  seed: 404,
+})
+const target = sketchRect(380, 22, 210, 96, {
+  fill: "#ebe9ff",
+  stroke: "#5b56d6",
+  strokeWidth: 1.8,
+  roughness: 1.25,
+  seed: 405,
+})
+const arrow = sketchArrow(238, 70, 326, 70, {
+  stroke: "#a61e1e",
+  strokeWidth: 2,
+  seed: 406,
+})
+---
+
+<Base
+  title="404 Not Found"
+  description="This route is not registered on the whiteboard canvas."
+  routeLabel="/404"
+>
+  <section class="notfound">
+    <div class="shell notfound__inner">
+      <span class="http-badge http-badge--coral">404 ROUTE_NOT_FOUND</span>
+
+      <div class="notfound__board sel-box">
+        <span class="sel-handle sel-handle--tl"></span>
+        <span class="sel-handle sel-handle--tr"></span>
+        <span class="sel-handle sel-handle--bl"></span>
+        <span class="sel-handle sel-handle--br"></span>
+
+        <svg viewBox="0 0 608 140" class="notfound__svg" role="img" aria-label="Broken connector diagram leading to missing route 404">
+          {box.map((p) => (
+            <path d={p.d} fill={p.fill ?? "none"} stroke={p.stroke ?? "none"} stroke-width={p.strokeWidth} stroke-linecap="round" />
+          ))}
+          <text x="128" y="64" text-anchor="middle" font-family="Excalifont, sans-serif" font-size="22" fill="#4c0f0f">404 Error</text>
+          <text x="128" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#a61e1e">endpoint missing</text>
+
+          {arrow.paths.map((p) => (
+            <path d={p.d} fill="none" stroke={p.stroke} stroke-width={p.strokeWidth} stroke-dasharray="6 5" stroke-linecap="round" />
+          ))}
+          <path d={arrow.headPath} fill="none" stroke="#a61e1e" stroke-width="2" stroke-linecap="round" />
+          <text x="352" y="75" text-anchor="middle" font-family="Excalifont, sans-serif" font-size="26" fill="#a61e1e">?</text>
+
+          {target.map((p) => (
+            <path d={p.d} fill={p.fill ?? "none"} stroke={p.stroke ?? "none"} stroke-width={p.strokeWidth} stroke-linecap="round" />
+          ))}
+          <text x="485" y="64" text-anchor="middle" font-family="Excalifont, sans-serif" font-size="20" fill="#231e6e">Home /</text>
+          <text x="485" y="88" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#5b56d6">200 OK</text>
+        </svg>
+      </div>
+
+      <h1 class="notfound__title">No node at this route.</h1>
+      <p class="notfound__sub">
+        The link you requested does not exist on this whiteboard. Return to the root canvas to explore selected builds.
+      </p>
+
+      <div class="notfound__actions">
+        <SketchButton href={localePath(locale, "/")} variant="primary">
+          GET / &rarr; Return home
+        </SketchButton>
+        <SketchButton href={localePath(locale, "/#work")}>
+          GET /work
+        </SketchButton>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .notfound {
+    min-height: 82svh;
+    display: flex;
+    align-items: center;
+    padding-top: 7rem;
+    padding-bottom: 5rem;
+  }
+  .notfound__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+    max-width: 760px;
+  }
+  .notfound__board {
+    width: 100%;
+    padding: clamp(1rem, 0.8rem + 1vw, 1.75rem);
+    border-radius: 8px;
+    border: 1.75px solid var(--n-coral-stroke);
+    background: var(--c-surface);
+    box-shadow: 6px 6px 0 rgb(166 30 30 / 0.12);
+  }
+  .notfound__svg {
+    width: 100%;
+    height: auto;
+  }
+  .notfound__title {
+    font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .notfound__sub {
+    color: var(--c-muted);
+    max-width: 52ch;
+    font-size: 1.05rem;
+  }
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+</style>
