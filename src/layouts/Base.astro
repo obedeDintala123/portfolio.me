@@ -29,15 +29,26 @@ const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
 const translatedTitle = title ? t(locale, title) : t(locale, site.title)
 const translatedDescription = t(locale, description)
 const fullTitle = title ? `${translatedTitle} | ${site.name}` : translatedTitle
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href
-const ogImage = new URL(image, Astro.site ?? site.url).href
+const origin = Astro.site ?? new URL(site.url)
+const canonical = new URL(Astro.url.pathname, origin).href
+const ogImage = new URL(image, origin).href
+const ogLocale = locale === "pt" ? "pt_AO" : "en_US"
+const ogLocaleAlternate = locale === "pt" ? "en_US" : "pt_AO"
+const ogImageAlt = `${site.name} | ${t(locale, site.role)}`
+
+// Same page in the other locale, for hreflang alternates.
+const pathWithoutLocale = Astro.url.pathname.replace(/^\/(pt|en)(?=\/|$)/, "") || "/"
+const alternates = {
+  pt: new URL(`/pt${pathWithoutLocale === "/" ? "/" : pathWithoutLocale}`, origin).href,
+  en: new URL(`/en${pathWithoutLocale === "/" ? "/" : pathWithoutLocale}`, origin).href,
+}
 
 const personSchema = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: site.name,
   jobTitle: site.role,
-  url: site.url,
+  url: origin.href,
   email: `mailto:${site.email}`,
   sameAs: site.socials.filter((s) => s.href.startsWith("http")).map((s) => s.href),
   address: { "@type": "PostalAddress", addressCountry: "AO" },
@@ -53,18 +64,35 @@ const personSchema = {
     <meta name="description" content={translatedDescription} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#fbfbfd" />
+    <meta name="author" content={site.name} />
+    <link rel="alternate" hreflang="pt" href={alternates.pt} />
+    <link rel="alternate" hreflang="en" href={alternates.en} />
+    <link rel="alternate" hreflang="x-default" href={alternates.pt} />
+
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlternate} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={translatedDescription} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:secure_url" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={translatedDescription} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
     <link
       rel="preload"

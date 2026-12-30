@@ -19,7 +19,7 @@ const schema = {
   "@type": "CreativeWork",
   name: project.title,
   description: project.plainSummary,
-  url: `${site.url}/work/${project.slug}/`,
+  url: new URL(Astro.url.pathname, Astro.site ?? site.url).href,
   author: { "@type": "Person", name: site.name },
   datePublished: project.year,
 }
