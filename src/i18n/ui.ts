@@ -162,7 +162,6 @@ export const ui: Record<Locale, Record<string, string>> = {
   "GitHub ↗": "GitHub ↗",
   "WORKS": "PROJETOS",
   "About | Obede Dintala": "Sobre | Obede Dintala", "All Works | Obede Dintala": "Todos os projetos | Obede Dintala",
-  "Obede Dintala | Software Engineer": "Obede Dintala | Engenheiro de Software",
   "Software Engineer from Angola building modern web apps, online stores, and reliable APIs with TypeScript, React, Astro, NestJS, and PostgreSQL.": "Engenheiro de software em Angola que cria aplicações web, lojas online e APIs fiáveis com TypeScript, React, Astro, NestJS e PostgreSQL.",
   "About Obede Dintala, Software Engineer from Angola working across TypeScript, React, Next.js, Astro, NestJS, PostgreSQL, and low-level C fundamentals.": "Sobre Obede Dintala, engenheiro de software em Angola com experiência em TypeScript, React, Next.js, Astro, NestJS, PostgreSQL e fundamentos de baixo nível em C.",
   "The homepage of Obede Dintala, Software Engineer in Angola.": "Portfólio de Obede Dintala, engenheiro de software em Angola.",

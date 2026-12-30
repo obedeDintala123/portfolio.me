@@ -34,7 +34,7 @@ const canonical = new URL(Astro.url.pathname, origin).href
 const ogImage = new URL(image, origin).href
 const ogLocale = locale === "pt" ? "pt_AO" : "en_US"
 const ogLocaleAlternate = locale === "pt" ? "en_US" : "pt_AO"
-const ogImageAlt = `${site.name} | ${t(locale, site.role)}`
+const ogImageAlt = `${site.name} | ${site.role}`
 
 // Same page in the other locale, for hreflang alternates.
 const pathWithoutLocale = Astro.url.pathname.replace(/^\/(pt|en)(?=\/|$)/, "") || "/"
