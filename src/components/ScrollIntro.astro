@@ -1,0 +1,159 @@
+---
+import { t, type Locale } from "../i18n/utils"
+
+interface Props {
+  locale: Locale
+  titleKey: string
+  descriptionKey: string
+}
+
+const { locale, titleKey, descriptionKey } = Astro.props
+const title = t(locale, titleKey)
+const description = t(locale, descriptionKey)
+---
+
+<div class="scroll-intro-curtain" data-scroll-intro>
+  <section class="scroll-intro" aria-label={title}>
+    <div class="scroll-intro__glow" aria-hidden="true"></div>
+    <div class="scroll-intro__grid" aria-hidden="true"></div>
+    <span class="scroll-intro__giant" data-scroll-intro-giant aria-hidden="true">{title}</span>
+    <div class="scroll-intro__content">
+      <div class="scroll-intro__copy" data-scroll-intro-content>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="scroll-intro-mobile shell" aria-label={title}>
+  <h1>{title}</h1>
+  <p>{description}</p>
+</section>
+
+<style>
+  .scroll-intro-curtain {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: clip;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .scroll-intro {
+    position: fixed;
+    inset: auto 0 0;
+    display: flex;
+    width: 100%;
+    height: 100svh;
+    min-height: 100svh;
+    overflow: clip;
+    align-items: stretch;
+    isolation: isolate;
+    background: var(--c-bg);
+    color: var(--c-fg);
+  }
+  .scroll-intro__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: min(100%, var(--max-w));
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: 8.5rem var(--gutter) 3rem;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .scroll-intro__grid {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--c-fg) 3%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--c-fg) 3%, transparent) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    pointer-events: none;
+  }
+  .scroll-intro__glow {
+    position: absolute;
+    z-index: -1;
+    top: 45%;
+    left: 50%;
+    width: min(80vw, 900px);
+    aspect-ratio: 1.7;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--c-accent) 18%, transparent), transparent 68%);
+    filter: blur(48px);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .scroll-intro__giant {
+    position: absolute;
+    z-index: 0;
+    right: -0.04em;
+    bottom: -0.13em;
+    color: transparent;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c-fg) 10%, transparent), transparent 70%);
+    background-clip: text;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--c-fg) 8%, transparent);
+    font-size: clamp(10rem, 31vw, 34rem);
+    font-weight: 800;
+    letter-spacing: -0.07em;
+    line-height: 0.72;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+  }
+  .scroll-intro__copy {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    max-width: 58rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .scroll-intro__copy h1 {
+    margin: 0;
+    font-size: clamp(3.25rem, 8vw, 7.5rem);
+    font-weight: 700;
+    letter-spacing: -0.065em;
+    line-height: 0.9;
+  }
+  .scroll-intro__copy h1::after {
+    display: block;
+    width: 3.5rem;
+    height: 3px;
+    margin: 1rem auto 0;
+    background: var(--c-accent-ink);
+    content: "";
+  }
+  .scroll-intro__copy p,
+  .scroll-intro-mobile p {
+    max-width: 54ch;
+    margin: 0;
+    color: var(--c-muted);
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .scroll-intro-mobile { display: none; }
+  @media (max-width: 760px) {
+    .scroll-intro-curtain { display: none; }
+    .scroll-intro-mobile {
+      display: grid;
+      min-height: 100svh;
+      align-content: center;
+      justify-items: start;
+      gap: 0.9rem;
+      padding-top: 6rem;
+      padding-bottom: 3rem;
+    }
+    .scroll-intro-mobile h1 {
+      margin: 0;
+      font-size: clamp(3.25rem, 17vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.065em;
+      line-height: 0.98;
+    }
+    .scroll-intro-mobile p { font-size: 1rem; }
+  }
+</style>

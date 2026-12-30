@@ -50,9 +50,7 @@ const columns: RallyFooterColumn[] = [
     ballColor="#ff4d4f"
     email={site.email}
     name={site.name}
-    location={site.location}
     statusText={t(locale, "available for product & API engineering")}
-    colophon={t(locale, "Built with Astro, React, GSAP, Lenis & Rough.js")}
     columns={columns}
   />
 </footer>
@@ -61,7 +59,6 @@ const columns: RallyFooterColumn[] = [
   .site-footer {
     position: relative;
     z-index: 10;
-    min-height: 100svh;
     background-color: var(--c-dark-bg);
     background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1px);
     background-size: 26px 26px;

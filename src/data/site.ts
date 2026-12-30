@@ -78,9 +78,7 @@ export const site = {
   tagline: "Built for people. Powered by code.",
   heroNote: "Real products on screen, clean systems under the hood.",
   bio: [
-    "I'm a Software Engineer from Angola who builds fast, easy-to-use websites, online stores, and web apps.",
-    "On the surface, I work with React, Next.js, Astro, TypeScript, and Tailwind CSS to make interfaces feel clear on both phones and desktops.",
-    "Under the hood, I build the servers and databases that keep apps reliable (NestJS, Node.js, PostgreSQL), backed by low-level problem solving in C."
+    "I'm Obede Dintala, a Software Engineer based in Angola. I build clear, fast web apps, online stores, and reliable APIs with React, Next.js, Astro, TypeScript, NestJS, Node.js, and PostgreSQL. I'm currently deepening my backend, system design, and DevOps skills, while keeping a strong foundation in low-level problem solving with C."
   ],
   socials: [
     { label: "GitHub", href: "https://github.com/obedeDintala123", handle: "@obedeDintala123" },

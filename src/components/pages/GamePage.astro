@@ -1,0 +1,134 @@
+---
+import Base from "../../layouts/Base.astro"
+import PacketPilot from "../game/PacketPilot"
+import { t, type Locale } from "../../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
+const legend = [
+  {
+    badge: "BUGS",
+    tone: "coral",
+    title: "Bugs",
+    text: "500, NULL, TIMEOUT, CORS… Dodge them or shoot them down before they hit you.",
+  },
+  {
+    badge: "THREATS",
+    tone: "coral",
+    title: "Malicious traffic",
+    text: "DDoS, SQLi and XSS bots that fire back. They take a few hits to go down.",
+  },
+  {
+    badge: "TOOLS",
+    tone: "get",
+    title: "Engineering power-ups",
+    text: "Cache fires faster, Rate Limiter is a shield, Load Balancer splits shots in three, Retry restores uptime.",
+  },
+]
+---
+
+<Base
+  title="Packet Pilot"
+  description={t(locale, "Packet Pilot: a small 3D game where you fly a request through the network, dodging bugs and malicious traffic.")}
+  routeLabel="/play"
+>
+  <section class="play">
+    <div class="shell">
+      <div class="play-head">
+        <span class="http-badge http-badge--post">WS /play · Packet Pilot</span>
+        <h1 class="play-title">Packet Pilot</h1>
+        <p class="play-lead">
+          {t(locale, "A small break from the portfolio: fly a request through the stack, from Frontend to API to Database, and keep the service up.")}
+        </p>
+      </div>
+
+      <div class="play-stage" data-lenis-prevent>
+        <PacketPilot client:only="react" locale={locale} />
+      </div>
+
+      <ul class="play-legend">
+        {
+          legend.map((item) => (
+            <li class="play-legend__item">
+              <span class={`http-badge http-badge--${item.tone}`}>{item.badge}</span>
+              <h2 class="play-legend__title">{t(locale, item.title)}</h2>
+              <p class="play-legend__text">{t(locale, item.text)}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .play {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(6.5rem, 5rem + 3vw, 8.5rem);
+    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .play-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 72ch;
+  }
+  .play-title {
+    font-size: clamp(2.5rem, 1.4rem + 4.5vw, 5.2rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .play-lead {
+    color: var(--c-muted);
+    max-width: 60ch;
+  }
+  .play-stage {
+    position: relative;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    height: clamp(420px, 72svh, 760px);
+    border-radius: 12px;
+    border: 1.5px solid var(--c-dark-line);
+    background: #0e0e13;
+    overflow: hidden;
+    box-shadow: 8px 8px 0 rgb(91 86 214 / 0.18);
+  }
+  .play-legend {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .play-legend__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 1.25rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--c-line);
+    background: var(--c-surface);
+  }
+  .play-legend__title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .play-legend__text {
+    color: var(--c-muted);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  @media (max-width: 820px) {
+    .play-legend {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .play-stage {
+      height: clamp(460px, 70svh, 640px);
+    }
+  }
+</style>

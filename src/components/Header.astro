@@ -9,9 +9,18 @@ interface Props {
   locale: Locale
 }
 
-const { routeLabel = "/", locale } = Astro.props
+const { locale } = Astro.props
 const currentPath = Astro.url.pathname.replace(/^\/(?:pt|en)(?=\/|$)/, "").replace(/\/$/, "") || "/"
-const is404 = routeLabel.endsWith("/404")
+const navigation = site.nav
+  .filter((item) => item.label !== "How it works")
+  .flatMap((item, index) => {
+    const entry = { ...item, idx: String(index + 1) }
+    if (item.label !== "Contact") return [entry]
+    return [
+      { idx: String(index + 1), label: "Gallery", href: "/gallery/", route: "/gallery" },
+      { ...entry, idx: String(index + 2) },
+    ]
+  })
 const isCurrent = (href: string) => {
   if (href.includes("#")) return false
   const path = href.split("#")[0].replace(/\/$/, "") || "/"
@@ -21,20 +30,19 @@ const isCurrent = (href: string) => {
 
 <header class="site-header">
   <a href={localePath(locale, "/")} class="brand-node">
-    <span class="brand-mark" aria-hidden="true">OD</span>
+    <img class="brand-mark" src="/favicon.svg" alt="" aria-hidden="true" width="32" height="32" />
     <span class="brand-name">{site.name}</span>
     <span class="sr-only">, {t(locale, "back to home")}</span>
   </a>
 
   <nav class="toolbar" aria-label={t(locale, "Primary navigation")}>
     {
-      site.nav.map((item) => (
+      navigation.map((item) => (
         <a
           href={localePath(locale, item.href)}
           class="toolbar__link"
           aria-current={isCurrent(item.href) ? "page" : undefined}
         >
-          <span class="toolbar__idx" aria-hidden="true">{item.idx}</span>
           <span class="roll">
             <span>{t(locale, item.label)}</span>
             <span aria-hidden="true">{t(locale, item.label)}</span>
@@ -55,9 +63,11 @@ const isCurrent = (href: string) => {
     >
       <span data-theme-icon aria-hidden="true">☾</span>
     </button>
-    <a href={localePath(locale, "/#contact")} class="status-chip">
-      <span class="status-dot" aria-hidden="true" style={is404 ? "background:#dc2626;box-shadow:0 0 0 3px rgb(220 38 38 / 0.2)" : undefined}></span>
-      <span>{is404 ? "404 · /404" : `200 OK · ${routeLabel}`}</span>
+    <a href={localePath(locale, "/play/")} class="status-chip" title={t(locale, "Play Packet Pilot")} data-cursor="PLAY">
+      <span class="status-play" aria-hidden="true">
+        <svg viewBox="0 0 12 12" width="9" height="9"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>
+      </span>
+      <span data-status-text>GET /play-game</span>
     </a>
 
     <button
@@ -91,7 +101,7 @@ const isCurrent = (href: string) => {
 
   <nav class="mobile-menu__nav" aria-label={t(locale, "Mobile navigation")}>
     {
-      site.nav.map((item) => (
+      navigation.map((item) => (
         <a
           href={localePath(locale, item.href)}
           class="mobile-menu__link"
@@ -102,6 +112,19 @@ const isCurrent = (href: string) => {
         </a>
       ))
     }
+    <a
+      href={localePath(locale, "/play/")}
+      class="mobile-menu__link mobile-menu__link--play"
+      aria-current={currentPath === "/play" ? "page" : undefined}
+    >
+      <span class="mobile-menu__play-label">
+        <span class="status-play" aria-hidden="true">
+          <svg viewBox="0 0 12 12" width="11" height="11"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>
+        </span>
+        {t(locale, "Play")}
+      </span>
+      <span class="mobile-menu__route">GET /play-game</span>
+    </a>
   </nav>
 
   <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:var(--t-xs);color:var(--c-muted);">

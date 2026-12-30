@@ -1,0 +1,309 @@
+---
+import { t, type Locale } from "../i18n/utils"
+
+interface Props {
+  locale: Locale
+  repoCount: number
+  name: string
+}
+
+const { locale, repoCount, name } = Astro.props
+---
+
+<div class="works-curtain" data-works-curtain>
+  <section class="works-cinematic" data-works-cinematic aria-label={t(locale, "Featured projects")}>
+    <div class="works-cinematic__aurora" aria-hidden="true"></div>
+    <div class="works-cinematic__grid" aria-hidden="true"></div>
+    <span class="works-cinematic__giant" data-works-giant aria-hidden="true">{t(locale, "WORKS")}</span>
+
+    <div class="works-cinematic__content">
+      <div class="works-cinematic__intro" data-works-content>
+        <h1>{t(locale, "WORKS")}</h1>
+        <p>{t(locale, "Scroll down to explore all {count} public repositories by {name}.", { count: repoCount, name })}</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .works-curtain {
+    position: relative;
+    width: 100%;
+    height: 100svh;
+    overflow: clip;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .works-cinematic {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    height: 100svh;
+    isolation: isolate;
+    display: flex;
+    min-height: 100svh;
+    overflow: clip;
+    align-items: stretch;
+    background: var(--c-bg);
+    color: var(--c-fg);
+  }
+  .works-cinematic__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    width: min(100%, var(--max-w));
+    min-height: 100svh;
+    margin-inline: auto;
+    padding: 8.5rem var(--gutter) 3rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .works-cinematic__grid {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--c-fg) 3%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--c-fg) 3%, transparent) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  }
+  .works-cinematic__aurora {
+    position: absolute;
+    z-index: -1;
+    top: 38%;
+    left: 50%;
+    width: min(80vw, 900px);
+    aspect-ratio: 1.7;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, color-mix(in srgb, var(--c-accent) 18%, transparent), transparent 68%);
+    filter: blur(48px);
+    opacity: 0.75;
+    transform: translate(-50%, -50%);
+    animation: works-aurora-breathe 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .works-cinematic__giant {
+    position: absolute;
+    z-index: 0;
+    right: -0.04em;
+    bottom: -0.13em;
+    color: transparent;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c-fg) 10%, transparent), transparent 70%);
+    background-clip: text;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--c-fg) 8%, transparent);
+    font-size: clamp(10rem, 31vw, 34rem);
+    font-weight: 800;
+    letter-spacing: -0.07em;
+    line-height: 0.72;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+  }
+  .works-cinematic__marquee {
+    position: absolute;
+    z-index: 3;
+    top: 5rem;
+    left: -5%;
+    width: 110%;
+    overflow: hidden;
+    border-block: 1px solid var(--c-line);
+    background: color-mix(in srgb, var(--c-surface) 74%, transparent);
+    box-shadow: var(--shadow-tool);
+    backdrop-filter: blur(14px);
+    transform: rotate(-2deg) scale(1.04);
+    pointer-events: none;
+  }
+  .works-cinematic__track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 3rem;
+    padding: 0.9rem 1.5rem;
+    animation: works-marquee 36s linear infinite;
+    color: var(--c-muted);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .works-cinematic__track span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3rem;
+    white-space: nowrap;
+  }
+  .works-cinematic__track i {
+    color: var(--c-accent-ink);
+    font-style: normal;
+  }
+  .works-cinematic__intro {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 58rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .works-cinematic__intro > * {
+    justify-self: center;
+  }
+  .works-cinematic__intro h1 {
+    margin: 0;
+    font-size: clamp(3.25rem, 8vw, 7.5rem);
+    font-weight: 700;
+    letter-spacing: -0.065em;
+    line-height: 0.9;
+  }
+  .works-cinematic__intro h1::after {
+    display: block;
+    width: 3.5rem;
+    height: 3px;
+    margin: 1rem auto 0;
+    background: var(--c-accent-ink);
+    content: "";
+  }
+  .works-cinematic__intro p {
+    max-width: 54ch;
+    margin: 0;
+    color: var(--c-muted);
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .works-cinematic__intro p {
+    max-width: 54ch;
+    color: var(--c-muted);
+    font-size: clamp(1rem, 1.3vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .works-cinematic__scroll {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.7rem;
+    margin-top: 0.25rem;
+    padding: 0.7rem 1.1rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--c-surface) 72%, transparent);
+    box-shadow: var(--shadow-tool);
+    color: var(--c-fg);
+    font-family: var(--f-mono);
+    font-size: var(--t-xs);
+    transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  }
+  .works-cinematic__scroll:hover {
+    border-color: var(--c-accent);
+    color: var(--c-accent-ink);
+    transform: translateY(-2px);
+  }
+  .works-cinematic__projects {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .works-cinematic__project {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--c-surface) 86%, transparent);
+    box-shadow: var(--shadow-tool);
+    backdrop-filter: blur(14px);
+    transition: border-color 220ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 220ms ease;
+  }
+  .works-cinematic__project:hover {
+    border-color: var(--c-accent);
+    box-shadow: 5px 5px 0 color-mix(in srgb, var(--c-accent) 16%, transparent);
+    transform: translateY(-3px);
+  }
+  .works-cinematic__project-image {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 8.5;
+    background: var(--c-bg);
+  }
+  .works-cinematic__project-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .works-cinematic__project:hover img {
+    transform: scale(1.035);
+  }
+  .works-cinematic__project-open {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--c-fg) 20%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c-bg) 80%, transparent);
+    color: var(--c-fg);
+    backdrop-filter: blur(10px);
+  }
+  .works-cinematic__project-info {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem 1rem;
+  }
+  .works-cinematic__project-meta {
+    color: var(--c-accent-ink);
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .works-cinematic__project-title {
+    overflow: hidden;
+    color: var(--c-fg);
+    font-size: clamp(1rem, 1.15vw, 1.2rem);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .works-cinematic__project-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--c-muted);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  @keyframes works-marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes works-aurora-breathe {
+    to { opacity: 0.45; transform: translate(-50%, -50%) scale(1.08); }
+  }
+  @media (max-width: 760px) {
+    .works-curtain {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .works-cinematic__project {
+      grid-template-columns: minmax(92px, 0.72fr) minmax(0, 1.28fr);
+    }
+    .works-cinematic__project-info {
+      padding: 0.65rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .works-cinematic__track,
+    .works-cinematic__aurora {
+      animation: none;
+    }
+  }
+</style>

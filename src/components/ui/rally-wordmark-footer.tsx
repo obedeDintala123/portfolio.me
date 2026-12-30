@@ -25,14 +25,10 @@ export interface RallyWordmarkFooterProps {
   email: string
   /** Name displayed in the colophon copyright line. */
   name: string
-  /** Short location line shown next to contact details. */
-  location?: string
   /** Short availability status text next to the HTTP badge. */
   statusText?: string
   /** Navigation columns displayed above the wordmark. */
   columns: RallyFooterColumn[]
-  /** Small technical colophon note on the bottom left. */
-  colophon?: string
   /** Optional class name for the inner layout. */
   className?: string
 }
@@ -179,10 +175,8 @@ export function RallyWordmarkFooter({
   ballColor = '#ff4d4f',
   email,
   name,
-  location = 'Angola',
   statusText = 'available for product & API engineering',
   columns,
-  colophon = 'Built with Astro, React, GSAP, Lenis & Rough.js',
   className = '',
 }: RallyWordmarkFooterProps) {
   const letters = getSafeLetters(word)
@@ -197,7 +191,6 @@ export function RallyWordmarkFooter({
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [copied, setCopied] = useState(false)
   const [reduced, setReduced] = useState(false)
   const [noteEmail, setNoteEmail] = useState('')
   const [noteSent, setNoteSent] = useState(false)
@@ -645,16 +638,6 @@ export function RallyWordmarkFooter({
     }
   }, [ensureLoop, placeBallAtRest, stopLoop])
 
-  const handleCopyEmail = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(email)
-    } catch {
-      // clipboard API unavailable
-    }
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
-  }, [email])
-
   const handleScrollTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }, [reduced])
@@ -726,16 +709,6 @@ export function RallyWordmarkFooter({
                 <span aria-hidden="true">→</span>
               </button>
             </form>
-            <p className="rwf__form-note">
-              {t(locale, 'Opens your mail app addressed to')} <a href={`mailto:${email}`} className="rwf__inline-link">{email}</a>. {t(locale, 'No spam or mailing list.')}
-            </p>
-
-            <div className="rwf__meta-row">
-              <button type="button" className="rwf__copy-btn" onClick={handleCopyEmail}>
-                <span>{copied ? '200 COPIED!' : email}</span>
-              </button>
-              <span className="rwf__loc">{location} · WAT</span>
-            </div>
           </div>
 
           <nav className="rwf__cols" aria-label={t(locale, 'Footer navigation')}>
@@ -764,10 +737,7 @@ export function RallyWordmarkFooter({
 
       {/* Bottom interactive giant monoline wordmark + ball arena */}
       <div ref={arenaRef} className="rwf__arena" data-rally-arena>
-        <div className="rwf__hint" aria-hidden="true">
-          <span className="rwf__hint-dot" style={{ background: ballColor }} />
-          <span>{t(locale, reduced ? 'reduced motion active' : playing ? 'keep it bouncing' : 'tap the ball to rally')}</span>
-        </div>
+    
 
         {/* Impact ripples */}
         {ripples.map((r) => (
@@ -834,8 +804,7 @@ export function RallyWordmarkFooter({
 
       {/* Bottom colophon */}
       <div className="shell rwf__colophon">
-        <span>{colophon}</span>
-        <span>&copy; 2026 {name}</span>
+        <span>&copy; 2027 {t(locale, 'Developed by')} {name}</span>
       </div>
     </div>
   )
@@ -846,8 +815,6 @@ const RALLY_CSS = `
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 100svh;
   padding-top: clamp(3rem, 2.2rem + 3vw, 4.75rem);
   padding-bottom: clamp(4.25rem, 3.6rem + 1.5vw, 5.25rem);
   color: var(--c-dark-fg, #f4f4f8);
@@ -1050,55 +1017,6 @@ const RALLY_CSS = `
   }
 }
 
-.rwf__form-note {
-  font-size: 0.8125rem;
-  color: var(--c-dark-muted, #b0b0c2);
-  max-width: 44ch;
-}
-
-.rwf__inline-link {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  color: #d6d4ff;
-  border-bottom: 1px solid rgba(214, 212, 255, 0.45);
-}
-
-.rwf__meta-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-top: 0.25rem;
-}
-
-.rwf__copy-btn {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--c-dark-line, #2d2d3a);
-  background: rgba(255, 255, 255, 0.03);
-  color: #f4f4f8;
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-@media (hover: hover) {
-  .rwf__copy-btn:hover {
-    border-color: #a9a6ff;
-    background: rgba(91, 86, 214, 0.14);
-  }
-}
-
-.rwf__loc {
-  font-family: var(--f-mono);
-  font-size: 0.75rem;
-  color: var(--c-dark-muted, #b0b0c2);
-}
-
 .rwf__cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1166,7 +1084,7 @@ const RALLY_CSS = `
 
 .rwf__hint {
   position: absolute;
-  top: 0.25rem;
+  top: -30%;
   left: var(--gutter, 1.5rem);
   display: inline-flex;
   align-items: center;

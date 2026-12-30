@@ -268,7 +268,7 @@ html.lenis, html.lenis body {
 
 @media (hover: hover) {
   .x-btn:hover {
-    color: #ffffff;
+    color: var(--c-bg);
     border-color: var(--c-fg);
   }
   .x-btn:hover .x-btn__fill {
@@ -283,7 +283,7 @@ html.lenis, html.lenis body {
   }
 }
 .x-btn:focus-visible {
-  color: #ffffff;
+  color: var(--c-bg);
   border-color: var(--c-fg);
 }
 .x-btn:focus-visible .x-btn__fill {
@@ -437,7 +437,9 @@ button:focus-visible > .roll > span + span {
   gap: 0.6rem;
   min-height: 44px;
   padding: 0.42rem 0.78rem;
-  background: color-mix(in srgb, var(--c-surface) 96%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-radius: var(--radius);
   box-shadow: var(--shadow-tool);
   border: 1px solid var(--c-line);
@@ -450,17 +452,10 @@ button:focus-visible > .roll > span + span {
   }
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: var(--n-violet);
-  border: 1.5px solid var(--c-accent);
-  font-family: var(--f-sketch);
-  font-size: 0.95rem;
-  color: var(--c-accent-ink);
-  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
 }
 .brand-name {
   font-size: var(--t-s);
@@ -474,7 +469,9 @@ button:focus-visible > .roll > span + span {
   align-items: center;
   gap: 0.2rem;
   padding: 0.3rem;
-  background: color-mix(in srgb, var(--c-surface) 96%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-radius: var(--radius);
   border: 1px solid var(--c-line);
   box-shadow: var(--shadow-tool);
@@ -532,7 +529,9 @@ button:focus-visible > .roll > span + span {
   padding: 0 0.65rem;
   border: 1px solid var(--c-line);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--c-surface) 96%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   box-shadow: var(--shadow-tool);
   color: var(--c-fg);
   font-family: var(--f-mono);
@@ -555,7 +554,9 @@ button:focus-visible > .roll > span + span {
   gap: 0.45rem;
   min-height: 40px;
   padding: 0.45rem 0.8rem;
-  background: color-mix(in srgb, var(--c-surface) 96%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-radius: var(--radius);
   border: 1px solid var(--c-line);
   box-shadow: var(--shadow-tool);
@@ -579,12 +580,24 @@ button:focus-visible > .roll > span + span {
   background: var(--c-accent-soft);
   color: var(--c-accent-ink);
 }
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #16a34a;
-  box-shadow: 0 0 0 3px rgb(22 163 74 / 0.2);
+.status-play {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--c-accent);
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgb(91 86 214 / 0.18);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.status-play svg {
+  translate: 0.5px 0;
+}
+@media (hover: hover) {
+  .status-chip:hover .status-play {
+    transform: scale(1.12);
+  }
 }
 
 .menu-btn {
@@ -593,7 +606,9 @@ button:focus-visible > .roll > span + span {
   gap: 0.45rem;
   min-height: 42px;
   padding: 0.45rem 0.9rem;
-  background: color-mix(in srgb, var(--c-surface) 95%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-radius: var(--radius);
   border: 1px solid var(--c-line);
   box-shadow: var(--shadow-tool);
@@ -654,7 +669,9 @@ html.is-dark .canvas-hud {
   align-items: center;
   gap: 0.7rem;
   padding: 0.34rem 0.68rem;
-  background: color-mix(in srgb, var(--c-surface) 95%, transparent);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   border-radius: var(--radius-sm);
   border: 1px solid var(--c-line-soft);
   box-shadow: 0 2px 8px rgb(27 27 31 / 0.05);
@@ -704,7 +721,9 @@ html.is-dark .canvas-hud {
   padding: 0.9rem 1rem;
   border-radius: var(--radius);
   border: 1.5px solid var(--c-line);
-  background: var(--c-surface);
+  background: color-mix(in srgb, var(--c-surface) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
   font-size: clamp(1.6rem, 7vw, 2.5rem);
   font-weight: 600;
   letter-spacing: -0.03em;
@@ -713,6 +732,21 @@ html.is-dark .canvas-hud {
   border-color: var(--c-accent);
   background: var(--c-accent-soft);
   color: var(--c-accent-ink);
+}
+.mobile-menu__link--play {
+  align-items: center;
+  border-style: dashed;
+  border-color: var(--c-accent);
+}
+.mobile-menu__play-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.mobile-menu__link--play .status-play {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
 }
 .mobile-menu__route {
   font-family: var(--f-mono);
@@ -805,13 +839,17 @@ html.has-inverted-cursor * {
   justify-content: center;
   white-space: nowrap;
   min-height: 30px;
-  padding: 0 0.7rem;
+  max-width: min(56vw, 18rem);
+  padding: 0.35rem 0.7rem;
   border-radius: 999px;
   color: #fff;
   font-family: var(--f-mono);
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.02em;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
   transform: translate(3px, -50%) scale(0.6);
   opacity: 0;
   transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;

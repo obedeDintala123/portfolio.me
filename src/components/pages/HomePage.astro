@@ -213,54 +213,6 @@ const featuredProjects = featuredSlugs
     </div>
   </section>
 
-  <!-- SECTION 5: ABOUT SNAPSHOT (Asymmetric Pair) -->
-  <section id="about-snap" class="about-snap">
-    <div class="shell about-snap__grid">
-      <div class="about-snap__card sel-box" data-reveal="up">
-        <span class="sel-handle sel-handle--tl"></span>
-        <span class="sel-handle sel-handle--tr"></span>
-        <span class="sel-handle sel-handle--bl"></span>
-        <span class="sel-handle sel-handle--br"></span>
-        <div class="about-card__head font-mono">
-          <span>{t(locale, "engineer.node")}</span>
-          <span class="http-badge http-badge--get">{t(locale, "ONLINE")}</span>
-        </div>
-        <div class="about-card__body">
-          <div class="about-avatar font-sketch" aria-hidden="true">OD</div>
-          <dl class="about-kv font-mono">
-            <div>
-              <dt>{t(locale, "name")}</dt>
-              <dd>{site.name}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "role")}</dt>
-              <dd>{site.role}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "base")}</dt>
-              <dd>{site.location}</dd>
-            </div>
-            <div>
-              <dt>{t(locale, "focus")}</dt>
-              <dd>{t(locale, "Web, REST APIs, C")}</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-
-      <div class="about-snap__copy">
-        <span class="http-badge http-badge--yellow" data-scramble>{t(locale, "GET /about/summary")}</span>
-        <h2 class="section-title" data-split="lines">{t(locale, "Clear interfaces, reliable systems.")}</h2>
-        <p class="about-snap__lead">{t(locale, site.bio[0])} {t(locale, site.bio[1])}</p>
-        <p class="about-snap__text">{t(locale, site.bio[2])}</p>
-        <div class="about-snap__actions">
-          <SketchButton href={localePath(locale, "/about/")} variant="primary" cursor="READ">
-            {t(locale, "Full profile & stack")}
-          </SketchButton>
-        </div>
-      </div>
-    </div>
-  </section>
 </Base>
 
 <style>
@@ -371,8 +323,8 @@ const featuredProjects = featuredSlugs
     min-height: 50px;
     padding: 0.85rem 1.55rem;
     border-radius: var(--radius-sm);
-    border: 1.5px solid var(--c-fg);
-    background: var(--c-fg);
+    border: 1.5px solid var(--c-accent);
+    background: var(--c-accent);
     color: #ffffff;
     font-size: var(--t-s);
     font-weight: 500;
@@ -380,19 +332,12 @@ const featuredProjects = featuredSlugs
     transition: border-color 0.28s ease, color 0.28s ease, transform 0.2s ease;
   }
   .hero__cta .x-btn__fill {
-    background: var(--c-accent);
-  }
-  :global(html[data-theme="dark"]) .hero__cta {
-    border-color: var(--c-accent);
-    background: var(--c-accent);
-    color: #ffffff;
-  }
-  :global(html[data-theme="dark"]) .hero__cta .x-btn__fill {
-    background: var(--c-dark-surface);
+    background: var(--c-fg);
   }
   @media (hover: hover) {
     .hero__cta:hover {
-      border-color: var(--c-accent);
+      border-color: var(--c-fg);
+      color: var(--c-bg);
     }
     .hero__cta:hover .x-btn__fill {
       transform: scaleX(1);
@@ -404,6 +349,10 @@ const featuredProjects = featuredSlugs
     .hero__cta:hover .x-btn__arrow {
       translate: 4px 0;
     }
+  }
+  .hero__cta:focus-visible {
+    border-color: var(--c-fg);
+    color: var(--c-bg);
   }
   .hero__cta:focus-visible .x-btn__fill {
     transform: scaleX(1);
@@ -744,6 +693,22 @@ const featuredProjects = featuredSlugs
     transform: scaleX(0);
     transform-origin: left center;
   }
+  /* Mobile: the approach note is a plain paragraph, no pinned scroll story */
+  @media (max-width: 767px) {
+    .story-section {
+      min-height: auto;
+      padding-block: 3.5rem;
+    }
+    .story__line {
+      font-size: clamp(1.5rem, 1.2rem + 1.6vw, 1.9rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      max-width: none;
+    }
+    .story-meta {
+      display: none;
+    }
+  }
 
   /* Marquee */
   .marquee-section {
@@ -780,110 +745,25 @@ const featuredProjects = featuredSlugs
     background: var(--c-accent);
   }
 
-  /* About Snapshot */
-  .about-snap {
-    position: relative;
-    z-index: 2;
-    background-color: var(--c-bg);
-    background-image: radial-gradient(var(--c-dot) 1.15px, transparent 1.15px);
-    background-size: 24px 24px;
-    padding-block: clamp(4.5rem, 3rem + 6vw, 8.5rem);
-  }
-  .about-snap__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: clamp(2rem, 1.5rem + 3vw, 4.5rem);
-    align-items: center;
-  }
-  .about-snap__card {
-    padding: 1.5rem;
-    border-radius: 8px;
-    border: 1.75px solid var(--c-accent);
-    background: var(--c-surface);
-    box-shadow: 6px 6px 0 rgb(91 86 214 / 0.14);
-  }
-  .about-card__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: var(--t-xs);
-    color: var(--c-muted);
-    padding-bottom: 0.9rem;
-    border-bottom: 1px dashed var(--c-line);
-  }
-  .about-card__body {
-    margin-top: 1.25rem;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1.25rem;
-    align-items: center;
-  }
-  .about-avatar {
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    border-radius: 10px;
-    background: var(--n-violet);
-    border: 2px solid var(--c-accent);
-    font-size: 2rem;
-    color: var(--c-accent-ink);
-  }
-  .about-kv {
-    display: grid;
-    gap: 0.45rem;
-    font-size: var(--t-xs);
-  }
-  .about-kv div {
-    display: flex;
-    gap: 0.6rem;
-    align-items: baseline;
-  }
-  .about-kv dt {
-    color: var(--c-muted);
-    min-width: 48px;
-  }
-  .about-kv dd {
-    color: var(--c-fg);
-    font-weight: 500;
-  }
-  .about-snap__copy {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-  .about-snap__lead {
-    font-size: clamp(1.1rem, 1rem + 0.35vw, 1.3rem);
-    color: var(--c-fg);
-    max-width: 52ch;
-    line-height: 1.5;
-  }
-  .about-snap__text {
-    color: var(--c-muted);
-    max-width: 56ch;
-    line-height: 1.62;
-  }
-  .about-snap__actions {
-    margin-top: 0.5rem;
-  }
-
   /* Responsive */
   @media (max-width: 960px) {
     .hero__stage {
       padding-top: 6rem;
       padding-bottom: 4.5rem;
+      justify-content: flex-start;
     }
     .hero__grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
     .hero__robot-wrap {
-      max-width: 360px;
+      max-width: clamp(240px, 42vw, 360px);
       margin-inline: auto;
     }
-    .about-snap__grid {
-      grid-template-columns: minmax(0, 1fr);
+    .hero__foot {
+      position: relative;
+      inset: auto;
+      margin-top: clamp(1.5rem, 4vh, 2.5rem);
     }
     .work-grid--featured {
       grid-template-columns: minmax(0, 1fr);
@@ -896,6 +776,13 @@ const featuredProjects = featuredSlugs
     }
   }
   @media (max-width: 480px) {
+    .hero__stage {
+      padding-top: 5.25rem;
+      padding-bottom: 1.5rem;
+    }
+    .hero__grid {
+      gap: 1.25rem;
+    }
     .hero__title {
       font-size: clamp(2.15rem, 10.2vw, 2.95rem);
     }
@@ -903,9 +790,11 @@ const featuredProjects = featuredSlugs
       flex-direction: column;
       align-items: flex-start;
       gap: 0.25rem;
+      margin-top: 1.25rem;
     }
-    .about-card__body {
-      grid-template-columns: 1fr;
+    .hero__cta {
+      max-width: 100%;
+      padding-inline: 1rem;
     }
   }
 </style>

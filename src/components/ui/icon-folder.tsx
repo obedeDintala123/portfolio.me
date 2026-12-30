@@ -29,6 +29,8 @@ export type IconFolderProps = {
   spread?: number;
   /** Small icon pill in the corner of the folder. */
   showPill?: boolean;
+  /** Context label shown by the site cursor while hovering this folder. */
+  cursorLabel?: string;
   className?: string;
 };
 
@@ -347,7 +349,7 @@ function Tile({ icon, ring, shadow }: { icon: FolderIcon; ring: string; shadow: 
 
 export function IconFolder(props: IconFolderProps) {
   const { title, tags, icons } = { ...DEFAULTS, ...props };
-  const { theme = "light", defaultOpen = false, spread = 66, showPill = true, className = "" } = props;
+  const { theme = "light", defaultOpen = false, spread = 66, showPill = true, cursorLabel, className = "" } = props;
   const t = THEMES[theme];
   const gid = React.useId().replace(/:/g, "");
 
@@ -400,6 +402,7 @@ export function IconFolder(props: IconFolderProps) {
         setHi(null);
       }}
       className={`xf ${className}`}
+      data-cursor={cursorLabel}
       style={{
         color: t.ink,
         zIndex: lift ? 3 : undefined,

@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { SplitText } from "gsap/SplitText"
 import {
   ease,
+  isMobile,
   isTouch,
   onPage,
   onScroll,
@@ -174,12 +175,10 @@ export function setupMotion() {
       let label = `ROUTE: ${path}`
       if (path === "/") {
         const footer = document.getElementById("contact")
-        const about = document.getElementById("about-snap")
         const system = document.getElementById("system")
         const work = document.getElementById("work")
         const check = innerHeight * 0.55
         if (footer && footer.getBoundingClientRect().top < check) label = "POST /contact"
-        else if (about && about.getBoundingClientRect().top < check) label = "GET /about"
         else if (system && system.getBoundingClientRect().top < check) label = "GET /system"
         else if (work && work.getBoundingClientRect().top < check) label = "GET /work"
         else label = "GET /"
@@ -203,6 +202,8 @@ export function setupMotion() {
   // 5. Page-level modules (registered once, cleanly reverted on every route swap)
   registerMobileMenu()
   registerHeroScroll()
+  registerWorksCinematic()
+  registerScrollIntro()
   registerWorkSection()
   registerRepoFilters()
   registerStoryScroll()
@@ -360,7 +361,8 @@ function registerHeroScroll() {
 
     // Carmelo Bisignano hero exit: gentle lift & fade as you descend into Selected projects
     const heroInner = hero.querySelector<HTMLElement>(".hero__grid") ?? hero.querySelector<HTMLElement>(".hero__inner")
-    if (heroInner) {
+    // Mobile keeps the hero static while scrolling (no scroll-scrubbed exit)
+    if (heroInner && !isMobile()) {
       gsap.to(heroInner, {
         yPercent: -12,
         opacity: 0.14,
@@ -373,7 +375,7 @@ function registerHeroScroll() {
         },
       })
     }
-    if (ambient) {
+    if (ambient && !isMobile()) {
       gsap.to(ambient, {
         scale: 1.12,
         yPercent: 8,
@@ -401,7 +403,8 @@ function registerStoryScroll() {
     const story = document.querySelector<HTMLElement>("[data-story]")
     const line = story?.querySelector<HTMLElement>("[data-story-line]")
     const bar = story?.querySelector<HTMLElement>("[data-story-bar]")
-    if (!story || !line || prefersReducedMotion()) return
+    // Mobile: plain readable text, no pinned word-by-word scrub
+    if (!story || !line || prefersReducedMotion() || isMobile()) return
 
     const split = SplitText.create(line, { type: "words", wordsClass: "story__w" })
     const tl = gsap.timeline({ defaults: { ease: "none" } })
@@ -432,7 +435,7 @@ function registerStoryScroll() {
 
 function registerTitleDrift() {
   onPage(() => {
-    if (prefersReducedMotion()) return
+    if (prefersReducedMotion() || isMobile()) return
     gsap.utils.toArray<HTMLElement>(".section-title").forEach((t) => {
       if (t.closest("[data-story]")) return
       gsap.fromTo(
@@ -473,6 +476,63 @@ function registerWorkSection() {
         setView((b.dataset.viewBtn as "previews" | "diagrams") || "previews")
       })
     })
+  })
+}
+
+function registerWorksCinematic() {
+  registerScrollCurtain("[data-works-curtain]", "[data-works-giant]", "[data-works-content]")
+}
+
+function registerScrollIntro() {
+  registerScrollCurtain("[data-scroll-intro]", "[data-scroll-intro-giant]", "[data-scroll-intro-content]")
+}
+
+function registerScrollCurtain(sectionSelector: string, giantSelector: string, contentSelector: string) {
+  onPage(() => {
+    const section = document.querySelector<HTMLElement>(sectionSelector)
+    const giant = section?.querySelector<HTMLElement>(giantSelector)
+    const content = section?.querySelectorAll<HTMLElement>(contentSelector)
+    if (
+      !section ||
+      !giant ||
+      !content?.length ||
+      isMobile() ||
+      prefersReducedMotion()
+    ) return
+
+    gsap.fromTo(
+      giant,
+      { y: "6vh", scale: 0.9, opacity: 0.35 },
+      {
+        y: "0vh",
+        scale: 1,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+        },
+      },
+    )
+
+    gsap.fromTo(
+      content,
+      { y: 24, autoAlpha: 0.72 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        stagger: 0.15,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+        },
+      },
+    )
   })
 }
 
@@ -517,6 +577,12 @@ function registerSystemStage() {
     const ruler = section.querySelector<HTMLElement>("[data-stepper-ruler]")
     const total = panels.length
     if (!total) return
+
+    // Mobile: every step is listed vertically as plain text (see SystemTopology CSS)
+    if (isMobile()) {
+      panels.forEach((p) => p.setAttribute("aria-hidden", "false"))
+      return
+    }
 
     // Precompute stroke lengths for self-drawing line-art SVGs
     const artStrokes = arts.map((svg) => {

@@ -1,4 +1,8 @@
 ---
+import { t, type Locale } from "../i18n/utils"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+
 const experience = [
   {
     date: "October 2024 to Present",
@@ -42,7 +46,7 @@ const education = [
         {experience.map((item) => (
           <li class="history-item" data-timeline-item>
             <span class="history-dot" aria-hidden="true"></span>
-            <article class="history-card">
+            <article class="history-card" data-cursor={t(locale, "Experience")}>
               <span class="history-date font-mono">{item.date}</span>
               <h3>{item.title}</h3>
               <p class="history-place">{item.place}</p>
@@ -63,7 +67,7 @@ const education = [
         {education.map((item) => (
           <li class="history-item" data-timeline-item>
             <span class="history-dot" aria-hidden="true"></span>
-            <article class="history-card">
+            <article class="history-card" data-cursor={t(locale, "Education")}>
               <span class="history-date font-mono">{item.date}</span>
               <h3>{item.title}</h3>
               <p class="history-place">{item.place}</p>

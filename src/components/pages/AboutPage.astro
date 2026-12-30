@@ -1,10 +1,11 @@
 ---
 import Base from "../../layouts/Base.astro"
 import SketchButton from "../SketchButton.astro"
+import ScrollIntro from "../ScrollIntro.astro"
 import AboutStackFolders from "../AboutStackFolders"
 import AboutTimeline from "../AboutTimeline.astro"
 import { site } from "../../data/site"
-import type { Locale } from "../../i18n/utils"
+import { t, type Locale } from "../../i18n/utils"
 
 const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
 ---
@@ -14,18 +15,21 @@ const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
   description="About Obede Dintala, Software Engineer from Angola working across TypeScript, React, Next.js, Astro, NestJS, PostgreSQL, and low-level C fundamentals."
   routeLabel="/about"
 >
+  <ScrollIntro
+    locale={locale}
+    titleKey="About me"
+    descriptionKey="Scroll down to explore the profile, stack, experience, and education."
+  />
   <section class="about-page">
     <div class="shell">
       <div class="about-head">
         <span class="http-badge http-badge--get" data-intro>GET /about/profile · 200 OK</span>
-        <h1 class="about-title" data-split="lines" data-intro>
-          Building interfaces and the systems underneath them.
-        </h1>
+        <h1 class="about-title" data-split="lines" data-intro>{t(locale, "About me")}</h1>
       </div>
 
       <div class="about-layout">
         <div class="about-bio">
-          {site.bio.map((paragraph) => <p class="about-p">{paragraph}</p>)}
+          {site.bio.map((paragraph) => <p class="about-p">{t(locale, paragraph)}</p>)}
 
           <div class="about-cta">
             <SketchButton href={`mailto:${site.email}`} variant="primary">
@@ -37,7 +41,7 @@ const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
           </div>
         </div>
 
-        <aside class="about-node sel-box" data-reveal="up">
+        <aside class="about-node sel-box" data-reveal="up" data-cursor={t(locale, "PROFILE")}>
           <span class="sel-handle sel-handle--tl"></span>
           <span class="sel-handle sel-handle--tr"></span>
           <span class="sel-handle sel-handle--bl"></span>
@@ -77,6 +81,8 @@ const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
 
 <style>
   .about-page {
+    position: relative;
+    z-index: 1;
     padding-top: clamp(6.5rem, 5rem + 3vw, 8.5rem);
     padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
   }

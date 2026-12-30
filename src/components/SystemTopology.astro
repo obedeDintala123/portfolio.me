@@ -5,9 +5,11 @@
 //   - Self-drawing line-art SVG illustrations per step (stroke-dashoffset scrubbed)
 //   - Accessible keyboard & reduced-motion fallback
 import { systemChapters } from "../data/site"
+import { t, type Locale } from "../i18n/utils"
 
 const totalSteps = systemChapters.length
 const rulerTicks = Array.from({ length: 37 }, (_, i) => i)
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
 ---
 
 <section id="system" class="stepper" data-stepper aria-label="How it works under the hood">
@@ -143,7 +145,7 @@ const rulerTicks = Array.from({ length: 37 }, (_, i) => i)
               </div>
               <h3 class="stepper__title font-sketch">{ch.title}</h3>
               <p class="stepper__desc">{ch.description}</p>
-              <pre class="stepper__code font-mono"><code>{ch.payload}</code></pre>
+              <pre class="stepper__code font-mono" data-cursor={t(locale, "TERMINAL")}><code>{ch.payload}</code></pre>
             </article>
           ))
         }
@@ -455,6 +457,41 @@ const rulerTicks = Array.from({ length: 37 }, (_, i) => i)
     .ruler__dot:last-child {
       transform: translateX(-50%);
       align-items: center;
+    }
+  }
+
+  /* Mobile: all steps stacked vertically as plain text (no art, tabs or ruler) */
+  @media (max-width: 767px) {
+    .stepper {
+      padding-block: 3.5rem 3rem;
+    }
+    .stepper__counter,
+    .stepper__art-box,
+    .ruler {
+      display: none;
+    }
+    .stepper__copy-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .stepper__panel,
+    .stepper__panel.is-active {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+      padding-block: 1.5rem;
+      border-top: 1px dashed var(--c-line);
+      transition: none;
+    }
+    .stepper__panel:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+    .stepper__code {
+      max-width: 100%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
   }
 </style>

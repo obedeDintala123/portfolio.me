@@ -145,6 +145,7 @@ export function initReveals(root: ParentNode = document) {
   }
 
   root.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
+    if (matchMedia("(max-width: 767px)").matches) return
     const amount = parseFloat(el.dataset.parallax || "0.08")
     gsap.set(el, { y: 0, yPercent: -amount * 100 })
     gsap.fromTo(

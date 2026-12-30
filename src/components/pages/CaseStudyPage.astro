@@ -4,7 +4,7 @@ import ArchDiagram from "../ArchDiagram.astro"
 import SketchButton from "../SketchButton.astro"
 import type { Project } from "../../data/site"
 import { site } from "../../data/site"
-import { localePath, type Locale } from "../../i18n/utils"
+import { localePath, t, type Locale } from "../../i18n/utils"
 
 interface Props {
   project: Project
@@ -136,7 +136,7 @@ const schema = {
               <span>{project.method} {project.endpoint}</span>
               <span>{project.status}</span>
             </div>
-            <pre class="payload-card__code font-mono"><code>{project.samplePayload}</code></pre>
+            <pre class="payload-card__code font-mono" data-cursor={t(locale, "PAYLOAD")}><code>{project.samplePayload}</code></pre>
           </div>
         </aside>
 

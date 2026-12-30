@@ -1,0 +1,274 @@
+---
+import Base from "../../layouts/Base.astro"
+import ScrollIntro from "../ScrollIntro.astro"
+import { t, type Locale } from "../../i18n/utils"
+import { linkedInPosts } from "../../data/linkedin-posts"
+
+const locale: Locale = Astro.currentLocale === "en" ? "en" : "pt"
+---
+
+<Base
+  title="Gallery"
+  description={t(locale, "A gallery of visual work by Obede Dintala.")}
+  routeLabel="/gallery"
+>
+  <ScrollIntro
+    locale={locale}
+    titleKey="GALLERY"
+    descriptionKey="Gallery publications and highlights."
+  />
+
+  <section class="gallery" aria-label={t(locale, "Gallery publications and highlights.")}>
+    <div class="shell">
+      <div class="gallery-head">
+        <span class="http-badge http-badge--get">GET /linkedin/posts</span>
+        <h2 class="gallery-title" data-split="lines">
+          {t(locale, "Gallery publications and highlights.")}
+        </h2>
+      </div>
+
+      <div class="gallery-grid" data-gallery-grid>
+        {linkedInPosts.map((post, i) => {
+          const [kicker] = post.title.split(" — ")
+          const index = String(i + 1).padStart(2, "0")
+          return (
+            <article class="gallery-post" data-gallery-post>
+              {post.imageUrl ? (
+                <img
+                  class="gallery-post__media"
+                  src={post.imageUrl}
+                  alt=""
+                  width="800"
+                  height="600"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <div class="gallery-post__media gallery-post__fallback" aria-hidden="true">
+                  <span class="gallery-post__status">204 No Content</span>
+                  <span class="gallery-post__index">{index}</span>
+                  <span class="gallery-post__kicker">{kicker}</span>
+                  <span class="gallery-post__note">{t(locale, "no image, just the story")}</span>
+                </div>
+              )}
+              <div class="gallery-post__body">
+                <time class="gallery-post__year" datetime={String(post.year)}>{post.year}</time>
+                <h3 class="gallery-post__title">
+                  <a
+                    href={post.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    class="gallery-post__link"
+                  >
+                    {post.title}
+                  </a>
+                </h3>
+                <span class="gallery-post__cta" aria-hidden="true">
+                  {t(locale, "View on LinkedIn →")}
+                </span>
+              </div>
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .gallery {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(6.2rem, 5rem + 2.8vw, 8.2rem);
+    padding-bottom: clamp(4rem, 3rem + 5vw, 7rem);
+  }
+  .gallery-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 72ch;
+    margin-bottom: 2.5rem;
+  }
+  .gallery-title {
+    font-size: clamp(2.5rem, 1.35rem + 4.4vw, 5.1rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.15rem, 0.9rem + 1vw, 1.6rem);
+  }
+  .gallery-post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--c-line);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-sketch);
+    overflow: hidden;
+    transition: border-color 0.26s ease, box-shadow 0.26s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .gallery-post:focus-within {
+    border-color: var(--c-accent);
+  }
+  .gallery-post__media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: center 30%;
+    border-bottom: 1.5px solid var(--c-line);
+    background: var(--c-bg);
+  }
+
+  /* Fallback cover: a typographic "empty response" in place of a photo */
+  .gallery-post__fallback {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--c-bg);
+    background-image: radial-gradient(var(--c-line-soft) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+  }
+  .gallery-post__status {
+    position: absolute;
+    top: 0.9rem;
+    left: 1rem;
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-muted);
+    padding: 0.2rem 0.45rem;
+    border: 1px dashed var(--c-line);
+    border-radius: var(--radius-sm);
+    background: var(--c-surface);
+  }
+  .gallery-post__index {
+    position: absolute;
+    top: 0.35rem;
+    right: 0.9rem;
+    font-family: var(--f-mono);
+    font-size: clamp(3.4rem, 2.6rem + 2.4vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--c-line);
+    transition: -webkit-text-stroke-color 0.3s ease;
+  }
+  .gallery-post__kicker {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 2.1rem;
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 2.9rem);
+    font-weight: 600;
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    color: var(--c-fg);
+    word-break: break-word;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease;
+  }
+  .gallery-post__note {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.55rem;
+    font-family: var(--f-sketch);
+    font-size: 0.95rem;
+    color: var(--c-accent-ink);
+    transform: rotate(-1.5deg);
+    transform-origin: left center;
+  }
+
+  .gallery-post__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    flex: 1;
+    padding: 1.1rem 1.2rem 1.2rem;
+  }
+  .gallery-post__year {
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--c-muted);
+  }
+  .gallery-post__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    color: var(--c-fg);
+    word-break: break-word;
+  }
+  .gallery-post__link {
+    color: inherit;
+    text-decoration: none;
+  }
+  /* Whole card is the click target */
+  .gallery-post__link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .gallery-post__link:focus-visible {
+    outline: none;
+  }
+  .gallery-post__link:focus-visible::after {
+    outline: 2px solid var(--c-accent);
+    outline-offset: -4px;
+  }
+  .gallery-post__cta {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--c-line-soft);
+    font-family: var(--f-mono);
+    font-size: 0.73rem;
+    font-weight: 500;
+    color: var(--c-fg);
+    transition: color 0.2s ease;
+  }
+  @media (hover: hover) {
+    .gallery-post:hover {
+      border-color: var(--c-accent);
+      box-shadow: 6px 6px 0 rgb(91 86 214 / 0.16);
+      transform: translate(-2px, -3px);
+    }
+    .gallery-post:hover .gallery-post__kicker {
+      transform: translateY(-4px);
+      color: var(--c-accent-ink);
+    }
+    .gallery-post:hover .gallery-post__index {
+      -webkit-text-stroke-color: var(--c-accent);
+    }
+    .gallery-post:hover .gallery-post__cta {
+      color: var(--c-accent-ink);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-post,
+    .gallery-post__kicker {
+      transition: none;
+    }
+    .gallery-post:hover,
+    .gallery-post:hover .gallery-post__kicker {
+      transform: none;
+    }
+  }
+  @media (max-width: 1024px) {
+    .gallery-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px), (pointer: coarse) {
+    .gallery-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

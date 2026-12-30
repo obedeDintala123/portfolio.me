@@ -1,0 +1,113 @@
+---
+import { t, type Locale } from "../i18n/utils"
+
+interface Props {
+  locale: Locale
+  repoCount: number
+  name: string
+}
+
+const { locale, repoCount, name } = Astro.props
+---
+
+<section class="works-mobile-featured shell" aria-label={t(locale, "Featured projects")}>
+  <header class="works-mobile-featured__head" data-reveal="up">
+    <h1>{t(locale, "WORKS")}</h1>
+    <p>{t(locale, "Scroll down to explore all {count} public repositories by {name}.", { count: repoCount, name })}</p>
+  </header>
+</section>
+
+<style>
+  .works-mobile-featured {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .works-mobile-featured {
+      display: block;
+      padding-top: 6rem;
+      padding-bottom: 2.5rem;
+    }
+    .works-mobile-featured__head {
+      display: grid;
+      justify-items: start;
+      gap: 0.85rem;
+      min-height: calc(100svh - 6rem);
+      align-content: center;
+      padding-bottom: 3rem;
+    }
+    .works-mobile-featured__head h1 {
+      margin: 0;
+      color: var(--c-fg);
+      font-size: clamp(3.25rem, 17vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.065em;
+      line-height: 0.98;
+    }
+    .works-mobile-featured__head p {
+      max-width: 40ch;
+      margin: 0;
+      color: var(--c-muted);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+    .works-mobile-featured__grid {
+      display: grid;
+      gap: 0.85rem;
+    }
+    .works-mobile-featured__card {
+      display: grid;
+      min-width: 0;
+      grid-template-columns: minmax(100px, 0.78fr) minmax(0, 1.22fr);
+      overflow: hidden;
+      border: 1px solid var(--c-line);
+      border-radius: var(--radius);
+      background: var(--c-surface);
+      box-shadow: var(--shadow-sketch);
+      color: var(--c-fg);
+    }
+    .works-mobile-featured__card img {
+      width: 100%;
+      height: 100%;
+      min-height: 120px;
+      object-fit: cover;
+      object-position: top center;
+    }
+    .works-mobile-featured__copy {
+      display: grid;
+      align-content: center;
+      gap: 0.35rem;
+      min-width: 0;
+      padding: 0.75rem;
+    }
+    .works-mobile-featured__meta {
+      color: var(--c-accent-ink);
+      font-family: var(--f-mono);
+      font-size: 0.64rem;
+      line-height: 1.35;
+      text-transform: uppercase;
+    }
+    .works-mobile-featured__title {
+      overflow: hidden;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .works-mobile-featured__summary {
+      display: -webkit-box;
+      overflow: hidden;
+      color: var(--c-muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+  @media (max-width: 380px) {
+    .works-mobile-featured__card {
+      grid-template-columns: minmax(86px, 0.72fr) minmax(0, 1.28fr);
+    }
+    .works-mobile-featured__copy {
+      padding: 0.6rem;
+    }
+  }
+</style>
