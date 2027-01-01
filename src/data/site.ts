@@ -70,7 +70,7 @@ export const site = {
   shortName: "OD",
   role: "Software Engineer",
   location: "Angola",
-  url: "https://obede-dev.vercel.app",
+  url: "https://obede-portfolio.vercel.app",
   email: "obededintala@gmail.com",
   title: "Obede Dintala | Software Engineer",
   description:

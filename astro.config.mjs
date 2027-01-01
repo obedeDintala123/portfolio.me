@@ -18,7 +18,7 @@ export default defineConfig({
   site: siteUrl,
   i18n: {
     locales: ["pt", "en"],
-    defaultLocale: "pt",
+    defaultLocale: "en",
     routing: {
       prefixDefaultLocale: true,
       redirectToDefaultLocale: false,

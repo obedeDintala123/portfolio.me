@@ -3,17 +3,17 @@ import { getRelativeLocaleUrl } from "astro:i18n"
 import Base from "../layouts/Base.astro"
 import { t, type Locale } from "../i18n/utils"
 
-const locale: Locale = "pt"
-const portugueseUrl = getRelativeLocaleUrl("pt", "")
+const locale: Locale = "en"
+const englishUrl = getRelativeLocaleUrl("en", "")
 ---
 
 <Base routeLabel="/">
-  <meta http-equiv="refresh" content={`0;url=${portugueseUrl}`} slot="head" />
+  <meta http-equiv="refresh" content={`0;url=${englishUrl}`} slot="head" />
   <section class="root-redirect shell">
-    <span class="http-badge http-badge--get">GET {portugueseUrl}</span>
-    <h1>{t(locale, "Opening Portuguese portfolio")}</h1>
-    <p>{t(locale, "You are being redirected to the Portuguese version.")}</p>
-    <a class="sketch-link" href={portugueseUrl}>{t(locale, "Continue to the Portuguese version →")}</a>
+    <span class="http-badge http-badge--get">GET {englishUrl}</span>
+    <h1>{t(locale, "Opening English portfolio")}</h1>
+    <p>{t(locale, "You are being redirected to the English version.")}</p>
+    <a class="sketch-link" href={englishUrl}>{t(locale, "Continue to the English version →")}</a>
   </section>  
 </Base>
 
